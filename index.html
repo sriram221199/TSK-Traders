@@ -165,13 +165,7 @@ button:active{transform:scale(.97)}
 <div id="toast"></div>
 <div id="undobar" class="hide"><span id="undotxt"></span><button class="pri" data-act="undo">Undo</button></div>
 <div id="modal" class="hide"><div id="mbox"></div></div>
-<div id="lock" class="lock" style="display:none"><div class="lockbox"><h2 id="lockt"></h2><label style="display:block;margin:0 0 12px;font-size:13px">Restore backup (.json) / பேக்கப் ஃபைலை மீட்டெடுக்க<input type="file" id="imp" accept=".json,application/json" style="margin-top:6px;width:100%"></label>
-<form id="fin" data-form="login"><input name="user" autocomplete="username"><input name="pw" type="password" autocomplete="current-password"><button class="pri" id="bin"></button></form>
-<form id="fup" data-form="signup" style="display:none"><input name="name" autocomplete="off"><input name="user" autocomplete="username"><input name="pw" type="password" autocomplete="new-password"><button class="pri" id="bup"></button></form>
-<form id="ffg" data-form="forgot" style="display:none"><input name="user" autocomplete="username"><input name="code" autocomplete="off"><input name="pw" type="password" autocomplete="new-password"><button class="pri" id="bfg"></button></form>
-<form id="ffi" data-form="findid" style="display:none"><input name="name" autocomplete="off"><input name="code" autocomplete="off"><button class="pri" id="bfi"></button></form>
-<p class="muted" id="authmsg" style="text-align:center"></p>
-<div class="btns" style="justify-content:center;flex-direction:column;align-items:center"><button class="pri" id="contbtn" data-act="continue" style="display:none"></button><button type="button" class="ghost" data-act="authmode" id="authmode"></button><button type="button" class="ghost" data-act="fglink" id="fglink"></button></div></div></div>
+<div id="lock" style="display:none"></div>
 
 
 <script>(function(){try{var st=document.createElement('style');st.textContent='#lock{display:none!important}';document.head.appendChild(st);var raw=localStorage.getItem('veg-billing-v1');if(raw){var d=JSON.parse(raw);var us=d.users||[];var u=us.find(function(x){return x.role==='admin'})||us[0];if(u)localStorage.setItem('veg-user',u.id)}}catch(e){}})();</script>
@@ -214,14 +208,19 @@ async function syncCheck(){
   }catch(e){console.error(e)} finally{busy=false}
 }
 
+function nameFor(em){em=(em||'').toLowerCase();if(em.indexOf('sriram')>-1)return 'ஸ்ரீராம்';if(em.indexOf('sandy')>-1||em.indexOf('santh')>-1)return 'சந்தோஷ்';return em.split('@')[0]}
 function bypassLock(){
   try{
-    var list=(typeof S!=='undefined'&&S&&S.users)?S.users:[];
-    var u=list.find(function(x){return x.role==='admin'})||list[0];
-    if(!u)return;
-    localStorage.setItem('veg-user',u.id);
+    if(typeof S==='undefined'||!S||!user)return false;
+    S.users=S.users||[];
+    var u=S.users.find(function(x){return x.id===user.id});
+    var changed=false;
+    if(!u){u={id:user.id,name:nameFor(user.email),enName:nameFor(user.email),role:'admin',pw:''};S.users.push(u);changed=true}
+    localStorage.setItem('veg-user',user.id);
     var l=document.getElementById('lock'); if(l)l.style.display='none';
-  }catch(e){}
+    if(changed&&typeof save==='function')save();
+    return changed;
+  }catch(e){return false}
 }
 function gateEl(){return document.getElementById('supa-gate')}
 function showGate(msg){var g=gateEl(); if(!g)return; g.style.display='flex'; if(msg)document.getElementById('sg-msg').textContent=msg;}
@@ -272,9 +271,9 @@ function buildGate(){
   };
 }
 
-window.__supaSignOut=async function(){ if(sb) await sb.auth.signOut(); };
+window.__supaSignOut=async function(){ try{ if(sb) await sb.auth.signOut(); }catch(e){} try{ Object.keys(localStorage).forEach(function(k){ if(/^sb-.*auth-token/.test(k)) localStorage.removeItem(k) }) }catch(e){} localStorage.removeItem('veg-user'); };
 document.addEventListener('click',async function(e){
-  var b=e.target&&e.target.closest?e.target.closest('[data-supaout]'):null; if(!b)return;
+  var b=e.target&&e.target.closest?e.target.closest('[data-supaout],#supa-out'):null; if(!b)return;
   try{ if(window.__supaSignOut) await window.__supaSignOut(); }catch(err){}
   localStorage.removeItem('veg-user'); location.reload();
 });
@@ -285,9 +284,8 @@ document.addEventListener('DOMContentLoaded', async function(){
   var s=await sb.auth.getSession();
   user=s.data.session?s.data.session.user:null;
   if(!user){ showGate(); return; }
-  bypassLock();
+  if(bypassLock()){location.reload();return}
   hideGate();
-  bypassLock();
   await syncCheck();
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') syncCheck(); });
 });
@@ -1000,7 +998,7 @@ function paintAuth(){
   $('#ffi input[name=name]').placeholder=t('full_name');
   $('#bin').textContent=t('sign_in');$('#bup').textContent=t('create_account');$('#bfg').textContent=t('reset_btn');$('#bfi').textContent=t('find_btn');
 }
-function showLock(){AUTH_MODE=S.users.length?'in':'up';paintAuth();$('#lock').style.display='flex'}
+function showLock(){}
 ACT.authmode=()=>{AUTH_MODE=AUTH_MODE==='in'?'up':'in';paintAuth()};
 ACT.fglink=()=>{AUTH_MODE=AUTH_MODE==='fg'?'fi':'fg';paintAuth()};
 let pendingUser='';
@@ -1476,5 +1474,5 @@ ACT.bkcoll=({d,m})=>{bkDay(d,m);render();openModal('<h2>'+esc(t('collected'))+'<
 ACT.bkout=({d,m})=>{bkDay(d,m);render();openModal('<h2>'+esc(t('cash_paid_out'))+'</h2>'+cashOutHTML(d))};
 const _v=document.getElementById('view');if(_v){_v.classList.add('sk');setTimeout(()=>_v.classList.remove('sk'),700)}
 </script>
-</body>
+<button id="supa-out" type="button" style="position:fixed;right:10px;bottom:10px;z-index:9000;padding:8px 12px;font-size:13px;border-radius:8px;opacity:.9">Sign out / வெளியேறு</button></body>
 </html>
