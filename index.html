@@ -271,6 +271,12 @@ function buildGate(){
   };
 }
 
+window.__supaSignOut=async function(){ if(sb) await sb.auth.signOut(); };
+document.addEventListener('click',async function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-supaout]'):null; if(!b)return;
+  try{ if(window.__supaSignOut) await window.__supaSignOut(); }catch(err){}
+  localStorage.removeItem('veg-user'); location.reload();
+});
 document.addEventListener('DOMContentLoaded', async function(){
   buildGate();
   if(!ready()){ showGate('Supabase library ஏற்றப்படவில்லை. இணைய இணைப்பை சரிபார்க்கவும்.'); return; }
@@ -913,7 +919,7 @@ ACT.showhist=()=>{const me=S.users.find(x=>x.id===getSess());if(!me||me.role!=='
 function vSet(){
   const st=S.settings;
   const rows=prodList().map(p=>`<tr><td><input value="${esc(p)}" data-rename="${esc(p)}" style="width:100%"></td><td><select data-unit="${esc(p)}">${['kg','pkt','box','nos'].map(u=>`<option ${unitOf(p)===u?'selected':''}>${u}</option>`).join('')}</select></td><td><button class="ghost" data-act="delprod" data-p="${esc(p)}">${t('delete')}</button></td></tr>`).join('');
-  return `<section class="card"><h2>${t('options')}</h2><form data-form="prefs"><div class="g2"><label>${t('language')}<select name="lang"><option value="en" ${st.lang!=='ta'?'selected':''}>${t('english')}</option><option value="ta" ${st.lang==='ta'?'selected':''}>${t('tamil')}</option></select></label><label>${t('theme')}<select name="theme"><option value="light" ${st.theme!=='dark'?'selected':''}>${t('light')}</option><option value="dark" ${st.theme==='dark'?'selected':''}>${t('dark')}</option></select></label></div></form><div class="g2" style="margin-top:12px"><label>${t('paper_size')}<select data-toggle="paper"><option value="80" ${S.settings.paper!=='58'?'selected':''}>80 mm</option><option value="58" ${S.settings.paper==='58'?'selected':''}>58 mm</option></select></label></div><label class="chk" style="margin-top:10px"><span><input type="checkbox" data-toggle="autoclose" ${st.autoClose?'checked':''} style="width:auto"> ${t('auto_close_menu')}</span></label></section>
+  return `<section class="card"><h2>${t('options')}</h2><form data-form="prefs"><div class="g2"><label>${t('language')}<select name="lang"><option value="en" ${st.lang!=='ta'?'selected':''}>${t('english')}</option><option value="ta" ${st.lang==='ta'?'selected':''}>${t('tamil')}</option></select></label><label>${t('theme')}<select name="theme"><option value="light" ${st.theme!=='dark'?'selected':''}>${t('light')}</option><option value="dark" ${st.theme==='dark'?'selected':''}>${t('dark')}</option></select></label></div></form><div class="g2" style="margin-top:12px"><label>${t('paper_size')}<select data-toggle="paper"><option value="80" ${S.settings.paper!=='58'?'selected':''}>80 mm</option><option value="58" ${S.settings.paper==='58'?'selected':''}>58 mm</option></select></label></div><label class="chk" style="margin-top:10px"><span><input type="checkbox" data-toggle="autoclose" ${st.autoClose?'checked':''} style="width:auto"> ${t('auto_close_menu')}</span></label><div style="margin-top:10px"><button class="ghost" data-supaout="1">Sign out (Supabase) / வெளியேறு</button></div></section>
 <section class="card"><h2>${t('product_units')}</h2><table>${rows}</table><form data-form="prod" style="margin-top:12px"><div class="g2"><label>${req(t('new_item_name'))}<input name="name" required autocomplete="off"></label><label>${t('unit')}<select name="unit"><option>kg</option><option>pkt</option><option>box</option><option>nos</option></select></label></div><div><button class="pri">${t('add_item_btn')}</button></div></form></section>
 ${histBtnHTML()}
 ${usersSection()}<section class="card"><h2>${t('backup_restore')}</h2><div class="btns"><button class="pri" data-act="backup">${t('download_backup')}</button><label style="flex-direction:row;align-items:center;gap:8px">${t('restore_file')} <input type="file" id="imp" accept=".json,application/json"></label></div></section>`;
