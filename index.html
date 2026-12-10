@@ -174,6 +174,7 @@ button:active{transform:scale(.97)}
 <div class="btns" style="justify-content:center;flex-direction:column;align-items:center"><button class="pri" id="contbtn" data-act="continue" style="display:none"></button><button type="button" class="ghost" data-act="authmode" id="authmode"></button><button type="button" class="ghost" data-act="fglink" id="fglink"></button></div></div></div>
 
 
+<script>(function(){try{var st=document.createElement('style');st.textContent='#lock{display:none!important}';document.head.appendChild(st);var raw=localStorage.getItem('veg-billing-v1');if(raw){var d=JSON.parse(raw);var us=d.users||[];var u=us.find(function(x){return x.role==='admin'})||us[0];if(u)localStorage.setItem('veg-user',u.id)}}catch(e){}})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.js"></script>
 <script>
 (function(){
@@ -229,7 +230,7 @@ function hideGate(){var g=gateEl(); if(g)g.style.display='none';}
 function buildGate(){
   var g=document.createElement('div');
   g.id='supa-gate';
-  g.setAttribute('style','position:fixed;inset:0;z-index:99999;background:#ffffff;color:#111111;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif');
+  g.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:#ffffff;color:#111111;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif');
   g.innerHTML=
     '<div style="width:100%;max-width:360px">'+
     '<h2 style="margin:0 0 4px">TSK Traders</h2>'+
@@ -247,7 +248,7 @@ function buildGate(){
     if(!em||!pw)return showGate('Email, password இரண்டும் போடவும்.');
     var r=await sb.auth.signInWithPassword({email:em,password:pw});
     if(r.error)return showGate('Login ஆகவில்லை: '+r.error.message);
-    user=r.data.user; hideGate(); bypassLock(); await syncCheck();
+    user=r.data.user; hideGate(); bypassLock(); await syncCheck(); location.reload();
   };
   document.getElementById('sg-up').onclick=async function(){
     var em=document.getElementById('sg-email').value.trim(), pw=document.getElementById('sg-pw').value;
