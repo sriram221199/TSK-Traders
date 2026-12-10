@@ -188,6 +188,8 @@ function isEmptyData(d){
 async function doPush(force){
   if(!sb||!user)return;
   try{
+    var ss=await sb.auth.getSession();
+    if(!ss.data||!ss.data.session){ pending=false; user=null; showGate('மறுபடி லாகின் செய்யவும்.'); return; }
     var data=JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}');
     if(!force && isEmptyData(data)){ pending=false; return; }
     var ts=new Date().toISOString();
@@ -199,6 +201,8 @@ async function doPush(force){
 async function syncCheck(){
   if(!sb||!user||busy)return; busy=true;
   try{
+    var ss0=await sb.auth.getSession();
+    if(!ss0.data||!ss0.data.session){ user=null; showGate('மறுபடி லாகின் செய்யவும்.'); return; }
     if(localStorage.getItem(FORCE_KEY)==='1'){ localStorage.removeItem(FORCE_KEY); await doPush(true); synced=true; return; }
     var r=await sb.from('app_state').select('data,updated_at').eq('id','main').maybeSingle();
     if(r.error){console.error(r.error);return}
