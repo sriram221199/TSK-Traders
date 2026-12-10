@@ -208,7 +208,7 @@ async function syncCheck(){
   }catch(e){console.error(e)} finally{busy=false}
 }
 
-function nameFor(em){em=(em||'').toLowerCase();if(em.indexOf('sriram')>-1)return 'ஸ்ரீராம்';if(em.indexOf('sandy')>-1||em.indexOf('santh')>-1)return 'சந்தோஷ்';return em.split('@')[0]}
+function nameFor(em){em=(em||'').toLowerCase();if(em.indexOf('sriram')>-1)return 'Sriram';if(em.indexOf('sandy')>-1||em.indexOf('santh')>-1)return 'Santhosh';return em.split('@')[0]}
 function bypassLock(){
   try{
     if(typeof S==='undefined'||!S||!user)return false;
@@ -216,6 +216,7 @@ function bypassLock(){
     var u=S.users.find(function(x){return x.id===user.id});
     var changed=false;
     if(!u){u={id:user.id,name:nameFor(user.email),enName:nameFor(user.email),role:'admin',pw:''};S.users.push(u);changed=true}
+    else if(u.name!==nameFor(user.email)||u.enName!==nameFor(user.email)){u.name=nameFor(user.email);u.enName=u.name;changed=true}
     localStorage.setItem('veg-user',user.id);
     var l=document.getElementById('lock'); if(l)l.style.display='none';
     if(changed&&typeof save==='function')save();
@@ -895,7 +896,7 @@ function vAbout(){
   const row=(l,v)=>`<tr><th style="width:200px">${l}</th><td>${esc(v)||'-'}</td></tr>`;
   return `<section class="card"><h2>${t('about_business')}</h2><table>${row(t('business_name'),st.name)}${row(t('gstin'),st.gstin)}${row(t('bank'),st.bank)}${row(t('greet'),st.greet)}${row(t('footer'),st.footer)}${row(t('address'),st.addr)}${row(t('phone_l'),st.phone)}${row(t('owner_name'),st.owner)}</table><div class="btns"><button class="pri" data-act="bizedit">${t('edit_details')}</button></div></section>
 <section class="card"><h2>Scan &amp; Pay</h2><img src="${QR_SRC}" alt="QR" style="width:220px;max-width:100%"></section>
-${empSection()}`;
+${empSection()}<div style="margin-top:16px"><button class="ghost" data-supaout="1">Sign out</button></div>`;
 }
 function histBtnHTML(){
   const me=S.users.find(x=>x.id===getSess());if(!me||me.role!=='admin')return '';
@@ -918,7 +919,7 @@ ACT.showhist=()=>{const me=S.users.find(x=>x.id===getSess());if(!me||me.role!=='
 function vSet(){
   const st=S.settings;
   const rows=prodList().map(p=>`<tr><td><input value="${esc(p)}" data-rename="${esc(p)}" style="width:100%"></td><td><select data-unit="${esc(p)}">${['kg','pkt','box','nos'].map(u=>`<option ${unitOf(p)===u?'selected':''}>${u}</option>`).join('')}</select></td><td><button class="ghost" data-act="delprod" data-p="${esc(p)}">${t('delete')}</button></td></tr>`).join('');
-  return `<section class="card"><h2>${t('options')}</h2><form data-form="prefs"><div class="g2"><label>${t('language')}<select name="lang"><option value="en" ${st.lang!=='ta'?'selected':''}>${t('english')}</option><option value="ta" ${st.lang==='ta'?'selected':''}>${t('tamil')}</option></select></label><label>${t('theme')}<select name="theme"><option value="light" ${st.theme!=='dark'?'selected':''}>${t('light')}</option><option value="dark" ${st.theme==='dark'?'selected':''}>${t('dark')}</option></select></label></div></form><div class="g2" style="margin-top:12px"><label>${t('paper_size')}<select data-toggle="paper"><option value="80" ${S.settings.paper!=='58'?'selected':''}>80 mm</option><option value="58" ${S.settings.paper==='58'?'selected':''}>58 mm</option></select></label></div><label class="chk" style="margin-top:10px"><span><input type="checkbox" data-toggle="autoclose" ${st.autoClose?'checked':''} style="width:auto"> ${t('auto_close_menu')}</span></label><div style="margin-top:10px"><button class="ghost" data-supaout="1">Sign out (Supabase) / வெளியேறு</button></div></section>
+  return `<section class="card"><h2>${t('options')}</h2><form data-form="prefs"><div class="g2"><label>${t('language')}<select name="lang"><option value="en" ${st.lang!=='ta'?'selected':''}>${t('english')}</option><option value="ta" ${st.lang==='ta'?'selected':''}>${t('tamil')}</option></select></label><label>${t('theme')}<select name="theme"><option value="light" ${st.theme!=='dark'?'selected':''}>${t('light')}</option><option value="dark" ${st.theme==='dark'?'selected':''}>${t('dark')}</option></select></label></div></form><div class="g2" style="margin-top:12px"><label>${t('paper_size')}<select data-toggle="paper"><option value="80" ${S.settings.paper!=='58'?'selected':''}>80 mm</option><option value="58" ${S.settings.paper==='58'?'selected':''}>58 mm</option></select></label></div><label class="chk" style="margin-top:10px"><span><input type="checkbox" data-toggle="autoclose" ${st.autoClose?'checked':''} style="width:auto"> ${t('auto_close_menu')}</span></label></section>
 <section class="card"><h2>${t('product_units')}</h2><table>${rows}</table><form data-form="prod" style="margin-top:12px"><div class="g2"><label>${req(t('new_item_name'))}<input name="name" required autocomplete="off"></label><label>${t('unit')}<select name="unit"><option>kg</option><option>pkt</option><option>box</option><option>nos</option></select></label></div><div><button class="pri">${t('add_item_btn')}</button></div></form></section>
 ${histBtnHTML()}
 ${usersSection()}<section class="card"><h2>${t('backup_restore')}</h2><div class="btns"><button class="pri" data-act="backup">${t('download_backup')}</button><label style="flex-direction:row;align-items:center;gap:8px">${t('restore_file')} <input type="file" id="imp" accept=".json,application/json"></label></div></section>`;
@@ -1474,5 +1475,5 @@ ACT.bkcoll=({d,m})=>{bkDay(d,m);render();openModal('<h2>'+esc(t('collected'))+'<
 ACT.bkout=({d,m})=>{bkDay(d,m);render();openModal('<h2>'+esc(t('cash_paid_out'))+'</h2>'+cashOutHTML(d))};
 const _v=document.getElementById('view');if(_v){_v.classList.add('sk');setTimeout(()=>_v.classList.remove('sk'),700)}
 </script>
-<button id="supa-out" type="button" style="position:fixed;right:10px;bottom:10px;z-index:9000;padding:8px 12px;font-size:13px;border-radius:8px;opacity:.9">Sign out / வெளியேறு</button></body>
+</body>
 </html>
