@@ -213,6 +213,15 @@ async function syncCheck(){
   }catch(e){console.error(e)} finally{busy=false}
 }
 
+function bypassLock(){
+  try{
+    var list=(typeof S!=='undefined'&&S&&S.users)?S.users:[];
+    var u=list.find(function(x){return x.role==='admin'})||list[0];
+    if(!u)return;
+    localStorage.setItem('veg-user',u.id);
+    var l=document.getElementById('lock'); if(l)l.style.display='none';
+  }catch(e){}
+}
 function gateEl(){return document.getElementById('supa-gate')}
 function showGate(msg){var g=gateEl(); if(!g)return; g.style.display='flex'; if(msg)document.getElementById('sg-msg').textContent=msg;}
 function hideGate(){var g=gateEl(); if(g)g.style.display='none';}
@@ -238,7 +247,7 @@ function buildGate(){
     if(!em||!pw)return showGate('Email, password இரண்டும் போடவும்.');
     var r=await sb.auth.signInWithPassword({email:em,password:pw});
     if(r.error)return showGate('Login ஆகவில்லை: '+r.error.message);
-    user=r.data.user; hideGate(); await syncCheck();
+    user=r.data.user; hideGate(); bypassLock(); await syncCheck();
   };
   document.getElementById('sg-up').onclick=async function(){
     var em=document.getElementById('sg-email').value.trim(), pw=document.getElementById('sg-pw').value;
@@ -269,7 +278,9 @@ document.addEventListener('DOMContentLoaded', async function(){
   var s=await sb.auth.getSession();
   user=s.data.session?s.data.session.user:null;
   if(!user){ showGate(); return; }
+  bypassLock();
   hideGate();
+  bypassLock();
   await syncCheck();
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') syncCheck(); });
 });
