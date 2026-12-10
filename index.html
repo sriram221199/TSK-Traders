@@ -217,8 +217,12 @@ function bypassLock(){
     var changed=false;
     if(!u){u={id:user.id,name:nameFor(user.email),enName:nameFor(user.email),role:'admin',pw:''};S.users.push(u);changed=true}
     else if(u.name!==nameFor(user.email)||u.enName!==nameFor(user.email)){u.name=nameFor(user.email);u.enName=u.name;changed=true}
+    if(u&&u.email!==user.email){u.email=user.email;changed=true}
     localStorage.setItem('veg-user',user.id);
     var l=document.getElementById('lock'); if(l)l.style.display='none';
+    var ren={'ஸ்ரீராம்':'Sriram','சந்தோஷ்':'Santhosh'};
+    (S.audit||[]).forEach(function(a){if(a&&a.by&&ren[a.by]){a.by=ren[a.by];changed=true}});
+    S.users.forEach(function(x){var en=ren[x.name];if(en&&x.name!==en){x.name=en;x.enName=en;changed=true}});
     if(changed&&typeof save==='function')save();
     return changed;
   }catch(e){return false}
@@ -930,7 +934,7 @@ function usersSection(){
   const me=getSess();const isAdm=(S.users.find(x=>x.id===me)||{}).role==='admin';
   if(!isAdm)return `<section class="card"><h2>${t('users')}</h2><p class="muted">${t('admin_only')}</p></section>`;
   const admins=S.users.filter(x=>x.role==='admin').length;
-  const rows=S.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.id)}</td><td><select data-role="${esc(u.id)}">${['admin','staff'].map(r=>`<option value="${r}" ${(u.role||'staff')===r?'selected':''}>${t(r)}</option>`).join('')}</select></td><td>${u.id===me?'':`<button class="ghost" data-act="deluser" data-id="${esc(u.id)}">${t('delete')}</button>`}</td></tr>`).join('');
+  const rows=S.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email||u.id)}</td><td><select data-role="${esc(u.id)}">${['admin','staff'].map(r=>`<option value="${r}" ${(u.role||'staff')===r?'selected':''}>${t(r)}</option>`).join('')}</select></td><td>${u.id===me?'':`<button class="ghost" data-act="deluser" data-id="${esc(u.id)}">${t('delete')}</button>`}</td></tr>`).join('');
   return `<section class="card"><h2>${t('users')}</h2><table><tr><th>${t('name')}</th><th>${t('username')}</th><th>${t('role')}</th><th></th></tr>${rows}</table><form data-form="adduser" style="margin-top:12px"><div class="g2"><label>${req(t('full_name'))}<input name="name" required></label><label>${req(t('username'))}<input name="user" required></label><label>${req(t('password'))}<input name="pw" type="password" required></label><label>${t('role')}<select name="role"><option value="staff">${t('staff')}</option><option value="admin">${t('admin')}</option></select></label></div><div><button class="pri">${t('add_user')}</button></div></form><form data-form="resetpw" style="margin-top:12px"><div class="g2"><label>${req(t('username'))}<input name="user" required></label><label>${req(t('password'))}<input name="pw" type="password" required></label></div><div><button class="pri">${t('reset_pw_admin')}</button></div></form></section>`;
 }
 const TABS={dash:vDash,srep:vSalesRep,sales:vSales,cust:vCust,coll:vColl,sup:vSup,purch:vPurch,stock:vStock,exp:vExp,about:vAbout,set:vSet};
