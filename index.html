@@ -175,18 +175,22 @@ button:active{transform:scale(.97)}
 var SUPA_URL='https://mqugxhpceccwsusekwdg.supabase.co';
 var SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1xdWd4aHBjZWNjd3N1c2Vrd2RnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjQ1NTMsImV4cCI6MjExMjQwMDU1M30.BQacVOw7UCEWLvwlrdDP2Ro1fWwnOM5u02v0WjGNDdE';
 var LOCAL_KEY='veg-billing-v1', TS_KEY='veg-supa-ts', FORCE_KEY='veg-supa-force';
-var sb=null, user=null, pushT=null, pending=false, busy=false;
+var sb=null, user=null, pushT=null, pending=false, busy=false, synced=false;
 
 function ready(){ return !!(window.supabase && window.supabase.createClient); }
 
 window.supaPush=function(){
-  if(!sb||!user)return; pending=true; clearTimeout(pushT); pushT=setTimeout(doPush,1200);
+  if(!sb||!user||!synced)return; pending=true; clearTimeout(pushT); pushT=setTimeout(doPush,1200);
 };
-async function doPush(){
+function isEmptyData(d){
+  return !(d.sales&&d.sales.length) && !(d.purchases&&d.purchases.length) && !(d.customers&&d.customers.length>1);
+}
+async function doPush(force){
   if(!sb||!user)return;
   try{
-    var ts=new Date().toISOString();
     var data=JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}');
+    if(!force && isEmptyData(data)){ pending=false; return; }
+    var ts=new Date().toISOString();
     var r=await sb.from('app_state').upsert({id:'main',data:data,updated_at:ts,updated_by:user.id});
     if(r.error){console.error(r.error);return}
     localStorage.setItem(TS_KEY,ts); pending=false;
@@ -195,16 +199,17 @@ async function doPush(){
 async function syncCheck(){
   if(!sb||!user||busy)return; busy=true;
   try{
-    if(localStorage.getItem(FORCE_KEY)==='1'){ localStorage.removeItem(FORCE_KEY); await doPush(); return; }
-    if(pending){ await doPush(); return; }
+    if(localStorage.getItem(FORCE_KEY)==='1'){ localStorage.removeItem(FORCE_KEY); await doPush(true); synced=true; return; }
     var r=await sb.from('app_state').select('data,updated_at').eq('id','main').maybeSingle();
     if(r.error){console.error(r.error);return}
-    if(!r.data){ await doPush(); return; }
+    if(!r.data){ await doPush(false); synced=true; return; }
     if(r.data.updated_at!==localStorage.getItem(TS_KEY)){
       localStorage.setItem(LOCAL_KEY, JSON.stringify(r.data.data));
       localStorage.setItem(TS_KEY, r.data.updated_at);
       location.reload(); return;
     }
+    synced=true;
+    if(pending) await doPush(false);
   }catch(e){console.error(e)} finally{busy=false}
 }
 
