@@ -168,7 +168,7 @@ button:active{transform:scale(.97)}
 <div id="lock" style="display:none"></div>
 
 
-<script>(function(){try{var st=document.createElement('style');st.textContent='#lock{display:none!important}';document.head.appendChild(st);var raw=localStorage.getItem('veg-billing-v1');if(raw){var d=JSON.parse(raw);var us=d.users||[];var u=us.find(function(x){return x.role==='admin'})||us[0];if(u)localStorage.setItem('veg-user',u.id)}}catch(e){}})();</script>
+<script>(function(){try{var st=document.createElement('style');st.textContent='#lock{display:none!important}';document.head.appendChild(st);for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){var v=JSON.parse(localStorage.getItem(k)||'{}');var uid=(v.user&&v.user.id)||(v.currentSession&&v.currentSession.user&&v.currentSession.user.id);if(uid)localStorage.setItem('veg-user',uid);break}}}catch(e){}})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.js"></script>
 <script>
 (function(){
@@ -272,6 +272,7 @@ function buildGate(){
   };
 }
 
+window.tskSignOut=async function(){ try{ if(sb) await sb.auth.signOut(); }catch(e){} try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('auth-token')>-1||k.indexOf('sb-')===0) localStorage.removeItem(k) }) }catch(e){} try{ localStorage.removeItem('veg-user') }catch(e){} location.reload(); };
 window.__supaSignOut=async function(){ try{ if(sb) await sb.auth.signOut(); }catch(e){} try{ Object.keys(localStorage).forEach(function(k){ if(/^sb-.*auth-token/.test(k)) localStorage.removeItem(k) }) }catch(e){} localStorage.removeItem('veg-user'); };
 document.addEventListener('click',async function(e){
   var b=e.target&&e.target.closest?e.target.closest('[data-supaout],#supa-out'):null; if(!b)return;
@@ -896,7 +897,7 @@ function vAbout(){
   const row=(l,v)=>`<tr><th style="width:200px">${l}</th><td>${esc(v)||'-'}</td></tr>`;
   return `<section class="card"><h2>${t('about_business')}</h2><table>${row(t('business_name'),st.name)}${row(t('gstin'),st.gstin)}${row(t('bank'),st.bank)}${row(t('greet'),st.greet)}${row(t('footer'),st.footer)}${row(t('address'),st.addr)}${row(t('phone_l'),st.phone)}${row(t('owner_name'),st.owner)}</table><div class="btns"><button class="pri" data-act="bizedit">${t('edit_details')}</button></div></section>
 <section class="card"><h2>Scan &amp; Pay</h2><img src="${QR_SRC}" alt="QR" style="width:220px;max-width:100%"></section>
-${empSection()}<div style="margin-top:16px"><button class="ghost" data-supaout="1">Sign out</button></div>`;
+${empSection()}<div style="margin-top:16px"><button class="ghost" type="button" onclick="tskSignOut()">Sign out</button></div>`;
 }
 function histBtnHTML(){
   const me=S.users.find(x=>x.id===getSess());if(!me||me.role!=='admin')return '';
@@ -948,7 +949,7 @@ function renderInner(tab){
   $('#gqbar').placeholder=t('search_all');
   applyPaper();
   if(S.customers.some(c=>!c.no)){S.customers.forEach(c=>{if(!c.no)c.no=nextCustNo()});save()}
-  $('#nav').innerHTML=`<div class="sbiz">TSK 14</div>`+TABS_ORDER.map(k=>`<button class="${k===cur?'on':''}" data-act="tab" data-t="${k}">${t('tab_'+k)}</button>`).join('')+`<button class="signout" data-act="lock" style="display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>${t('sign_out')}</button>`;
+  $('#nav').innerHTML=`<div class="sbiz">TSK 14</div>`+TABS_ORDER.map(k=>`<button class="${k===cur?'on':''}" data-act="tab" data-t="${k}">${t('tab_'+k)}</button>`).join('');
   const sess=getSess();const u=S.users.find(x=>x.id===sess);
   $('#who').innerHTML=u?`<button class="ghost" data-act="userinfo" style="display:flex;align-items:center;gap:8px;border:0;padding:4px 6px"><span class="av">${esc((u.name||'?').trim().charAt(0).toUpperCase())}</span><span>${esc(u.name)}</span></button><button class="ghost" data-act="refresh" title="Refresh" aria-label="Refresh" style="padding:4px 9px;font-size:16px;line-height:1">&#8635;</button><button class="ghost" data-act="qr" title="QR" aria-label="QR" style="padding:4px 7px;line-height:1">${IC_QR}</button>`:'';
   $('#view').innerHTML=(TIPS_ON?tipsCardHTML():'')+TABS[cur]();
@@ -1189,7 +1190,7 @@ ACT.deluser=({id})=>{
   if(pend!=='u'+id){pend='u'+id;return msg(t('confirm_delete'))}
   pend='';S.users=S.users.filter(x=>x.id!==id);save();msg(t('deleted'));render();
 };
-ACT.userinfo=()=>{const u=S.users.find(x=>x.id===getSess());if(!u)return;openModal(`<h2>${esc(u.name)}</h2><table><tr><th style="width:160px">${t('username')}</th><td>${esc(u.id)}</td></tr><tr><th>${t('role')}</th><td>${u.role==='admin'?t('admin'):t('staff')}</td></tr></table><div class="btns"><button class="ghost" data-act="lock">${t('sign_out')}</button><button class="ghost" data-act="close">${t('close')}</button></div>`)};
+ACT.userinfo=()=>{const u=S.users.find(x=>x.id===getSess());if(!u)return;openModal(`<h2>${esc(u.name)}</h2><table><tr><th style="width:160px">${t('username')}</th><td>${esc(u.id)}</td></tr><tr><th>${t('role')}</th><td>${u.role==='admin'?t('admin'):t('staff')}</td></tr></table><div class="btns"><button class="ghost" data-act="close">${t('close')}</button></div>`)};
 ACT.refresh=()=>{try{location.reload()}catch(e){render()}};
 function detailTbl(head,rows,total){
   const body=rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan=${head.length} class="muted">${t('no_data')}</td></tr>`;
@@ -1473,6 +1474,7 @@ ACT.bksale=({d,m})=>{bkDay(d,m);SDATE=m==='1'?d+'-01':d;TAB_ANIM=true;render('sr
 ACT.bkexp=({d,m})=>{SDATE=m==='1'?d+'-01':d;TAB_ANIM=true;render('exp')};
 ACT.bkcoll=({d,m})=>{bkDay(d,m);render();openModal('<h2>'+esc(t('collected'))+'</h2>'+detailHTML('coll'))};
 ACT.bkout=({d,m})=>{bkDay(d,m);render();openModal('<h2>'+esc(t('cash_paid_out'))+'</h2>'+cashOutHTML(d))};
+ACT.lock=()=>{if(window.tskSignOut)window.tskSignOut()};
 const _v=document.getElementById('view');if(_v){_v.classList.add('sk');setTimeout(()=>_v.classList.remove('sk'),700)}
 </script>
 </body>
