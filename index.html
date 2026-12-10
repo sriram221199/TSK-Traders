@@ -248,7 +248,7 @@ function buildGate(){
     if(!em||!pw)return showGate('Email, password இரண்டும் போடவும்.');
     var r=await sb.auth.signInWithPassword({email:em,password:pw});
     if(r.error)return showGate('Login ஆகவில்லை: '+r.error.message);
-    user=r.data.user; hideGate(); bypassLock(); await syncCheck(); location.reload();
+    user=r.data.user; window.supaEmail=user.email; hideGate(); bypassLock(); await syncCheck(); location.reload();
   };
   document.getElementById('sg-up').onclick=async function(){
     var em=document.getElementById('sg-email').value.trim(), pw=document.getElementById('sg-pw').value;
@@ -285,6 +285,7 @@ document.addEventListener('DOMContentLoaded', async function(){
   sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
   var s=await sb.auth.getSession();
   user=s.data.session?s.data.session.user:null;
+  if(user)window.supaEmail=user.email;
   if(!user){ showGate(); return; }
   if(bypassLock()){location.reload();return}
   hideGate();
@@ -897,7 +898,7 @@ function vAbout(){
   const row=(l,v)=>`<tr><th style="width:200px">${l}</th><td>${esc(v)||'-'}</td></tr>`;
   return `<section class="card"><h2>${t('about_business')}</h2><table>${row(t('business_name'),st.name)}${row(t('gstin'),st.gstin)}${row(t('bank'),st.bank)}${row(t('greet'),st.greet)}${row(t('footer'),st.footer)}${row(t('address'),st.addr)}${row(t('phone_l'),st.phone)}${row(t('owner_name'),st.owner)}</table><div class="btns"><button class="pri" data-act="bizedit">${t('edit_details')}</button></div></section>
 <section class="card"><h2>Scan &amp; Pay</h2><img src="${QR_SRC}" alt="QR" style="width:220px;max-width:100%"></section>
-${empSection()}<div style="margin-top:16px"><button class="ghost" type="button" onclick="tskSignOut()">Sign out</button></div>`;
+${empSection()}`;
 }
 function histBtnHTML(){
   const me=S.users.find(x=>x.id===getSess());if(!me||me.role!=='admin')return '';
@@ -950,8 +951,9 @@ function renderInner(tab){
   applyPaper();
   if(S.customers.some(c=>!c.no)){S.customers.forEach(c=>{if(!c.no)c.no=nextCustNo()});save()}
   $('#nav').innerHTML=`<div class="sbiz">TSK 14</div>`+TABS_ORDER.map(k=>`<button class="${k===cur?'on':''}" data-act="tab" data-t="${k}">${t('tab_'+k)}</button>`).join('');
+  $('#nav').insertAdjacentHTML('beforeend','<button type="button" class="ghost" onclick="tskSignOut()" style="margin-top:12px">Sign out</button>');
   const sess=getSess();const u=S.users.find(x=>x.id===sess);
-  $('#who').innerHTML=u?`<button class="ghost" data-act="userinfo" style="display:flex;align-items:center;gap:8px;border:0;padding:4px 6px"><span class="av">${esc((u.name||'?').trim().charAt(0).toUpperCase())}</span><span>${esc(u.name)}</span></button><button class="ghost" data-act="refresh" title="Refresh" aria-label="Refresh" style="padding:4px 9px;font-size:16px;line-height:1">&#8635;</button><button class="ghost" data-act="qr" title="QR" aria-label="QR" style="padding:4px 7px;line-height:1">${IC_QR}</button>`:'';
+  $('#who').innerHTML=u?`<button class="ghost" data-act="userinfo" style="display:flex;align-items:center;gap:8px;border:0;padding:4px 6px"><span class="av">${esc((u.name||'?').trim().charAt(0).toUpperCase())}</span><span>${esc(window.supaEmail||u.name)}</span></button><button class="ghost" data-act="refresh" title="Refresh" aria-label="Refresh" style="padding:4px 9px;font-size:16px;line-height:1">&#8635;</button><button class="ghost" data-act="qr" title="QR" aria-label="QR" style="padding:4px 7px;line-height:1">${IC_QR}</button>`:'';
   $('#view').innerHTML=(TIPS_ON?tipsCardHTML():'')+TABS[cur]();
   wrapTables();
   if(TAB_ANIM){const v=$('#view');if(v){v.classList.remove('tabin');void v.offsetWidth;v.classList.add('tabin')}TAB_ANIM=false}
@@ -1190,7 +1192,7 @@ ACT.deluser=({id})=>{
   if(pend!=='u'+id){pend='u'+id;return msg(t('confirm_delete'))}
   pend='';S.users=S.users.filter(x=>x.id!==id);save();msg(t('deleted'));render();
 };
-ACT.userinfo=()=>{const u=S.users.find(x=>x.id===getSess());if(!u)return;openModal(`<h2>${esc(u.name)}</h2><table><tr><th style="width:160px">${t('username')}</th><td>${esc(u.id)}</td></tr><tr><th>${t('role')}</th><td>${u.role==='admin'?t('admin'):t('staff')}</td></tr></table><div class="btns"><button class="ghost" data-act="close">${t('close')}</button></div>`)};
+ACT.userinfo=()=>{const u=S.users.find(x=>x.id===getSess());if(!u)return;openModal(`<h2>${esc(window.supaEmail||u.name)}</h2><table><tr><th style="width:160px">${t('username')}</th><td>${esc(u.id)}</td></tr><tr><th>${t('role')}</th><td>${u.role==='admin'?t('admin'):t('staff')}</td></tr></table><div class="btns"><button class="ghost" data-act="close">${t('close')}</button></div>`)};
 ACT.refresh=()=>{try{location.reload()}catch(e){render()}};
 function detailTbl(head,rows,total){
   const body=rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan=${head.length} class="muted">${t('no_data')}</td></tr>`;
@@ -1475,6 +1477,7 @@ ACT.bkexp=({d,m})=>{SDATE=m==='1'?d+'-01':d;TAB_ANIM=true;render('exp')};
 ACT.bkcoll=({d,m})=>{bkDay(d,m);render();openModal('<h2>'+esc(t('collected'))+'</h2>'+detailHTML('coll'))};
 ACT.bkout=({d,m})=>{bkDay(d,m);render();openModal('<h2>'+esc(t('cash_paid_out'))+'</h2>'+cashOutHTML(d))};
 ACT.lock=()=>{if(window.tskSignOut)window.tskSignOut()};
+ACT.userinfo=()=>{const u=S.users.find(x=>x.id===getSess());if(!u)return;openModal(`<h2>${esc(window.supaEmail||u.name)}</h2><table><tr><th style="width:160px">${t('username')}</th><td>${esc(window.supaEmail||u.id)}</td></tr><tr><th>${t('role')}</th><td>${u.role==='admin'?t('admin'):t('staff')}</td></tr></table><div class="btns"><button class="ghost" data-act="close">${t('close')}</button></div>`)};
 const _v=document.getElementById('view');if(_v){_v.classList.add('sk');setTimeout(()=>_v.classList.remove('sk'),700)}
 </script>
 </body>
