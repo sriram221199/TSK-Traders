@@ -687,9 +687,9 @@ function custSalesHTML(f,to){
   const m={};
   const FC=fifoCost();S.sales.filter(s=>s.date>=f&&s.date<=to).forEach(s=>{const o=m[s.cid]||(m[s.cid]={cid:s.cid,n:0,total:0,paid:0,pr:0});o.n++;o.total=num(o.total+s.total);o.paid=num(o.paid+s.paid);o.pr=num(o.pr+s.items.reduce((a,i,k)=>a+(i.amt-(FC[s.id+'#'+k]||0)),0))});
   const list=Object.values(m).sort((a,b)=>b.total-a.total);
-  const rows=list.map(o=>`<tr><td>${esc(cust(o.cid).name)}</td><td>${o.n}</td><td>${rs(o.total)}</td><td>${rs(o.paid)}</td><td>${rs(num(o.total-o.paid))}</td><td class="${o.pr<0?'neg':'pos'}"><b>${rs(o.pr)}</b></td></tr>`).join('');
+  const rows=list.map(o=>`<tr><td>${esc(cust(o.cid).name)}</td><td>${o.n}</td><td>${rs(o.total)}</td><td>${rs(o.paid)}</td><td>${rs(num(o.total-o.paid))}</td>${prCell(o.pr)}</tr>`).join('');
   const tt=(k)=>num(list.reduce((a,o)=>a+o[k],0));
-  const foot=list.length?`<tr><th>${t('total')}</th><th>${list.reduce((a,o)=>a+o.n,0)}</th><th>${rs(tt('total'))}</th><th>${rs(tt('paid'))}</th><th>${rs(num(tt('total')-tt('paid')))}</th><th class="${tt('pr')<0?'neg':'pos'}"><b>${rs(tt('pr'))}</b></th></tr>`:'';
+  const foot=list.length?`<tr><th>${t('total')}</th><th>${list.reduce((a,o)=>a+o.n,0)}</th><th>${rs(tt('total'))}</th><th>${rs(tt('paid'))}</th><th>${rs(num(tt('total')-tt('paid')))}</th>${prCell(tt('pr'))}</tr>`:'';
   return `<section class="card"><h2>${t('cust_sales')}</h2><table><tr><th>${t('customer')}</th><th>${t('bills_word')}</th><th>${t('total')}</th><th>${t('paid')}</th><th>${t('balance')}</th><th>${t('profit')}</th></tr>${rows||`<tr><td colspan=6 class="muted">${t('no_sales_period')}</td></tr>`}${foot}</table></section>`;
 }
 let SITEM='';
@@ -708,6 +708,9 @@ function itemCustHTML(f,to){
 }
 function sitemChange(x){SITEM=x.value;const[f,to]=rng();const box=x.closest('section');if(box&&box.isConnected){try{box.outerHTML=itemCustHTML(f,to)}catch(err){msg(String((err&&err.message)||err))}}}
 let SCUST='';
+let PR_SHOW=false,PR_ASK=false;
+function prLockForm(){return (PR_ASK&&!SECURE_OPEN)?`<form data-form="unlock" class="card" style="flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap"><b>${t('secure_note')}</b><input name="pin" type="password" inputmode="numeric" maxlength="4" placeholder="${S.settings.pinHash?t('enter_pin'):t('set_pin')}" style="width:180px"><button class="pri">${t('unlock')}</button></form>`:''}
+function prCell(v){return SECURE_OPEN?`<td class="${v<0?'neg':'pos'}"><b>${rs(v)}</b> <button class="eye" data-act="prhide" aria-label="hide">${EYE_ON}</button></td>`:`<td><button class="eye" data-act="prshow" aria-label="show">${EYE_OFF}</button></td>`}
 function custBillsHTML(f,to){
   const bills=S.sales.filter(s=>s.date>=f&&s.date<=to);
   const cids=[...new Set(bills.map(s=>s.cid))];
@@ -732,8 +735,8 @@ function vSalesRep(){
 <div class="cards">${statC(t('sales_c'),rs(x.sale))}<div class="stat clk" data-act="gobills" data-d="${to}"><small>${t('bills_word')}</small><b>${x.n}</b></div>${statC(t('gp'),rs(x.gp),x.gp<0?'neg':'pos')}</div>
 
 <section class="card"><h2>${t('top_items')}</h2>${hbars(items.slice().sort((a,b)=>b.amt-a.amt).map(i=>({l:i.lab||i.p,v:i.amt})))}</section>
-${itemCustHTML(f,to)}${custBillsHTML(f,to)}<section class="card"><h2>${t('item_sales')}</h2><table><tr><th>${t('item')}</th><th>${t('qty')}</th><th>${t('amount')}</th><th>${t('profit')}</th></tr>${items.map(i=>`<tr><td>${esc(i.lab||i.p)}</td><td>${i.kg} ${unitOf(i.p)}</td><td>${rs(i.amt)}</td><td class="${i.pr<0?'neg':'pos'}"><b>${rs(i.pr)}</b></td></tr>`).join('')||`<tr><td colspan=4 class="muted">${t('no_sales_period')}</td></tr>`}${itemFoot}</table></section>
-${custSalesHTML(f,to)}`;
+${itemCustHTML(f,to)}${custBillsHTML(f,to)}<section class="card"><h2>${t('item_sales')}</h2><table><tr><th>${t('item')}</th><th>${t('qty')}</th><th>${t('rate_unit')}</th><th>${t('amount')}</th><th>${t('profit')}</th></tr>${items.map(i=>`<tr><td>${esc(i.lab||i.p)}</td><td>${i.kg} ${unitOf(i.p)}</td><td>${i.kg?rs(i.amt/i.kg):''}</td><td>${rs(i.amt)}</td>${prCell(i.pr)}</tr>`).join('')||`<tr><td colspan=4 class="muted">${t('no_sales_period')}</td></tr>`}${itemFoot}</table></section>
+${prLockForm()}${custSalesHTML(f,to)}`;
 }
 function oldBal(cid){const c=S.customers.find(x=>x.id===cid);if(!c)return 0;const bills=S.sales.filter(x=>x.cid===cid);const last=bills[bills.length-1];if(!last)return num(c.bal);const after=(S.payments||[]).filter(p=>p.cid===cid&&p.date>last.date).reduce((a,p)=>a+num(p.amt),0);return num(last.bal)-after}
 function prevBillHTML(cid){
@@ -1044,7 +1047,7 @@ function loadScr(u){return new Promise((res,rej)=>{if(window.html2canvas)return 
 async function billPng(s){
   await loadScr('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
   const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:430px;background:#ffffff;padding:26px 20px;color:#000000;font-size:15px;font-weight:500;--ink:#000000;--muted:#2b2b2b;--line:#8a8a8a;--card:#ffffff;--acc:#3f2a7a';
-  h.innerHTML=billHTML(s).replace(/<div class="btns noprint"[\s\S]*$/,'');document.body.appendChild(h);
+  h.innerHTML='<div style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) rotate(-25deg);text-align:center;font-size:110px;font-weight:900;letter-spacing:6px;color:rgba(59,130,246,0.22);pointer-events:none;white-space:nowrap;z-index:0">TSK-14</div><div style="position:relative;z-index:1">'+billHTML(s).replace(/<div class="btns noprint"[\s\S]*$/,'')+'</div>';document.body.appendChild(h);
   try{const cv=await html2canvas(h,{scale:2,backgroundColor:'#ffffff'});return await new Promise(r=>cv.toBlob(r,'image/png'))}finally{h.remove()}
 }
 ACT.dlnew=async()=>{const f=CC_FORM;if(!f)return;const s=saveBill(new FormData(f),'save');if(!s)return;afterBill(s,'save');try{const b=await billPng(s);send('TSK Traders - '+s.date+' - Bill '+billNoOf(s)+'.png',await b.arrayBuffer(),'image/png')}catch(e){msg(t('save_fail','image'))}};
@@ -1491,6 +1494,8 @@ ACT.bkcoll=({d,m})=>{bkDay(d,m);render();openModal('<h2>'+esc(t('collected'))+'<
 ACT.bkout=({d,m})=>{bkDay(d,m);render();openModal('<h2>'+esc(t('cash_paid_out'))+'</h2>'+cashOutHTML(d))};
 ACT.lock=()=>{if(window.tskSignOut)window.tskSignOut()};
 ACT.userinfo=()=>{const u=S.users.find(x=>x.id===getSess());if(!u)return;openModal(`<h2>${esc(window.supaEmail||u.name)}</h2><table><tr><th style="width:160px">${t('username')}</th><td>${esc(window.supaEmail||u.id)}</td></tr><tr><th>${t('role')}</th><td>${u.role==='admin'?t('admin'):t('staff')}</td></tr></table><div class="btns"><button class="ghost" data-act="close">${t('close')}</button></div>`)};
+ACT.prshow=()=>{PIN_ASK=true;PR_ASK=true;render()};
+ACT.prhide=()=>{SECURE_OPEN=false;PR_ASK=false;render()};
 const _v=document.getElementById('view');if(_v){_v.classList.add('sk');setTimeout(()=>_v.classList.remove('sk'),700)}
 </script>
 </body>
