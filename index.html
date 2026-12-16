@@ -685,8 +685,31 @@ html.modal-open body{padding-right:var(--sbw,0px)}
 /* Smoother on phones and tablets: no blur, no fixed background, short motion */
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body{background-attachment:scroll!important}
-header,nav,.card,.cdl,#modal,#mbox,#toast,#undobar{background-color:var(--card)!important}
-*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.12s!important;scroll-behavior:auto!important}
+header,nav,.card,.cdl,#modal,#mbox{background-color:var(--card)!important}
+*,*::before,*::after{scroll-behavior:auto!important}
+/* ===== UX + motion layer (CSS only: no behaviour changes) ===== */
+:root{--ux-ease:cubic-bezier(.2,.7,.2,1);--ux-out:cubic-bezier(.16,1,.3,1);--ux-spring:cubic-bezier(.34,1.42,.64,1)}
+/* Doherty threshold: every press answers at once (under 300 ms) */
+button,select,input,textarea,a{transition:transform .14s var(--ux-ease),background-color .2s var(--ux-ease),border-color .2s var(--ux-ease),box-shadow .2s var(--ux-ease),color .2s var(--ux-ease),opacity .2s var(--ux-ease)}
+/* Anticipation + squash & stretch: a press squeezes the control before its action */
+button:not(:disabled):active{transform:scale(.96,.94)}
+button.pri:not(:disabled):active,button.big:not(:disabled):active{transform:scale(.97,.92)}
+/* Solid drawing: clear focus for keyboard users */
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* Fitts' law: bigger touch targets on phones and tablets */
+@media (pointer:coarse){button,select,input:not([type=checkbox]):not([type=radio]){min-height:44px}button.ibtn,button.ibtn.ghost{min-width:44px}}
+/* Follow through + slow in, slow out: popups settle with a small overshoot */
+#modal:not(.hide) #mbox{animation:uxPop .36s var(--ux-spring) both}
+@keyframes uxPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+/* Staggering: the first rows of any table arrive one after another */
+#view .tw tr:nth-child(n+2){animation:uxRow .32s var(--ux-out) both}
+#view .tw tr:nth-child(2){animation-delay:.02s}#view .tw tr:nth-child(3){animation-delay:.04s}#view .tw tr:nth-child(4){animation-delay:.06s}#view .tw tr:nth-child(5){animation-delay:.08s}#view .tw tr:nth-child(6){animation-delay:.10s}#view .tw tr:nth-child(7){animation-delay:.12s}#view .tw tr:nth-child(8){animation-delay:.14s}#view .tw tr:nth-child(9){animation-delay:.16s}#view .tw tr:nth-child(10){animation-delay:.18s}
+@keyframes uxRow{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Peak-end rule: the message people read last (toast) lands with a clear settle */
+#toast.show{animation:uxToast .3s var(--ux-spring) both}
+@keyframes uxToast{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
+/* Accessibility: people who asked for less motion get none of the above */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 #view{contain:layout paint}
 </style>
 </head>
@@ -1688,7 +1711,7 @@ ACT.print=()=>{try{window.print()}catch(e){msg(t('save_fail','print'))}};
 function loadScr(u){return new Promise((res,rej)=>{if(window.html2canvas)return res();const s=document.createElement('script');s.src=u;s.onload=()=>res();s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
 async function billPng(s){
   const paper80=(S.settings.paper||'80')!=='58';
-  const W=paper80?760:520, P=30, SC=2;
+  const W=paper80?760:520, P=34, SC=2;
   const FF="'Noto Sans Tamil','Plus Jakarta Sans',Arial,sans-serif";
   try{ await document.fonts.load('20px "Noto Sans Tamil"'); await document.fonts.load('bold 20px "Noto Sans Tamil"'); }catch(e){}
   let qr=null;
@@ -1714,39 +1737,36 @@ async function billPng(s){
     });
     return out;
   };
-  const colW=[.07,.37,.19,.17,.20].map(f=>f*iw);
-  const aligns=['left','left','left','right','right'];
-  const rows=s.items.map((i,n)=>[String(n+1), String(i.lab||i.p), i.kg+' '+unitOf(i.p), rs(i.rate), rs(i.amt)]);
-  const head=[ '#', t('item'), t('qty'), t('rate_unit'), t('amount') ];
+  const colW=[.06,.27,.13,.17,.19,.18].map(f=>f*iw);
+  const head=['#', t('item'), t('qty'), t('rate_unit'), 'Discount', t('amount')];
+  const rows=s.items.map((i,n)=>[String(n+1), String(i.lab||i.p), i.kg+' '+unitOf(i.p), rs(i.rate), rs(i.disc||0), rs(i.amt)]);
   const draw=(dry)=>{
-    let y=P;
+    let y=P+14;
     const put=(str,sz,b,align,yy,col,pad)=>{ if(dry)return; ctx.font=F(sz,b); ctx.fillStyle=col||'#111'; ctx.textBaseline='top'; ctx.textAlign=align; const x=align==='center'?W/2:(align==='right'?W-P-(pad||0):P+(pad||0)); ctx.fillText(str,x,yy); };
     const para=(str,sz,b,align,col)=>{ wrap(str,iw,sz,b).forEach(l=>{ put(l,sz,b,align,y,col); y+=sz*1.35; }); };
-    para(S.settings.greet||'',26,true,'center');
-    para('குருவாய் வருவாய் அருள்வாய் குகனே',19,false,'center','#333');
+    para(S.settings.greet||'ஓம் முருகா',22,true,'center');
+    para('குருவாய் வருவாய் அருள்வாய் குகனே',18,false,'center','#333');
     para(bizName(),40,true,'center');
-    if(S.settings.owner) para(S.settings.owner,22,true,'center');
+    if(S.settings.owner) para(S.settings.owner,20,true,'center');
     if(S.settings.addr) para(S.settings.addr,20,false,'center');
     if(S.settings.phone) para(S.settings.phone,20,false,'center');
-    if(S.settings.gstin) para('GSTIN: '+S.settings.gstin,20,false,'center');
+    if(S.settings.gstin) para('GSTIN: '+S.settings.gstin,18,false,'center');
     y+=10; if(!dry){ctx.strokeStyle='#999';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();} y+=14;
-    put(t('bill')+' '+billNoOf(s),22,true,'left',y); put(dfmt(s.date),22,false,'right',y); y+=34;
-    put(t('customer')+': '+(c.name||''),22,false,'left',y); y+=32;
-    if(c.phone){ put(t('phone_l')+': '+c.phone,20,false,'left',y); y+=28; }
-    y+=12;
+    put(t('bill')+' '+billNoOf(s),21,true,'left',y); put(dfmt(s.date),21,false,'right',y); y+=34;
+    if(!dry){ ctx.font=F(20,true); ctx.fillStyle='#111'; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText('Customer: ',P,y); const cw=ctx.measureText('Customer: ').width; ctx.font=F(20,false); ctx.fillText((c.name||'')+(c.phone?'  ·  Phone: '+c.phone:''),P+cw,y); }
+    y+=32;
+    y+=10;
     const drawRow=(cells,sz,b)=>{
       ctx.font=F(sz,b);
-      const wr=cells.map((cx,ci)=>wrap(cx,colW[ci]-16,sz,b));
+      const wr=cells.map((cx,ci)=>wrap(cx,colW[ci]-14,sz,b));
       const nl=Math.max.apply(null,wr.map(a=>a.length));
-      const h=nl*sz*1.3+16;
+      const h=nl*sz*1.28+18;
       if(!dry){
         let x=P;
         cells.forEach((_,ci)=>{
-          ctx.strokeStyle='#999'; ctx.lineWidth=1; ctx.strokeRect(x,y,colW[ci],h);
-          ctx.fillStyle='#111'; ctx.font=F(sz,b); ctx.textBaseline='top';
-          ctx.textAlign=aligns[ci]==='right'?'right':'left';
-          const tx=aligns[ci]==='right'?x+colW[ci]-8:x+8;
-          wr[ci].forEach((ln,li)=>ctx.fillText(ln,tx,y+8+li*sz*1.3));
+          ctx.strokeStyle='#8c8c8c'; ctx.lineWidth=1.5; ctx.strokeRect(x,y,colW[ci],h);
+          ctx.fillStyle='#111'; ctx.font=F(sz,b); ctx.textBaseline='top'; ctx.textAlign='left';
+          wr[ci].forEach((ln,li)=>ctx.fillText(ln,x+8,y+9+li*sz*1.28));
           x+=colW[ci];
         });
       }
@@ -1754,25 +1774,31 @@ async function billPng(s){
     };
     drawRow(head,17,true);
     rows.forEach(r=>drawRow(r,19,false));
-    y+=16;
+    y+=22;
+    const boxTop=y;
     const tot=[[t('bill_total'),rs(s.total),false],[t('balance')+' (old)',rs(s.prev),false],[t('total'),rs(num(s.total)+num(s.prev)),true],[t('paid_now'),'- '+rs(s.paid),false]];
-    const boxTop=y; y+=16;
-    tot.forEach(r=>{ put(r[0],21,false,'left',y,null,18); put(r[1],21,r[2],'right',y,null,18); y+=34; });
-    put(t('final_balance'),26,true,'left',y+4,null,18); put(rs(s.bal),26,true,'right',y+4,null,18); y+=50;
-    if(!dry){ctx.strokeStyle='#6b6b80';ctx.lineWidth=2;ctx.strokeRect(P,boxTop,iw,y-boxTop-6);}
-    y+=14;
-    if(qr){ const qw=200, qh=200*(qr.height/qr.width); if(!dry) ctx.drawImage(qr,W/2-qw/2,y,qw,qh); y+=qh+10; }
-    put('Scan & Pay',20,false,'center',y); y+=32;
-    if(S.settings.footer){ wrap(S.settings.footer,iw,19,false).forEach(l=>{ put(l,19,false,'center',y,'#333'); y+=28; }); }
+    y+=18;
+    tot.forEach((r,idx)=>{ put(r[0],21,false,'left',y,null,20); put(r[1],21,r[2],'right',y,null,20); y+=34; if(idx===1||idx===2){ if(!dry){ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P+14,y-12);ctx.lineTo(W-P-14,y-12);ctx.stroke();} } });
+    y+=4; if(!dry){ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P+14,y-12);ctx.lineTo(W-P-14,y-12);ctx.stroke();}
+    put(t('final_balance'),26,true,'left',y+2,null,36); put(rs(s.bal),26,true,'right',y+2,null,20); y+=52;
+    const boxBottom=y;
+    if(!dry){ ctx.strokeStyle='#2f2b7a'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.roundRect(P,boxTop,iw,boxBottom-boxTop,18); ctx.stroke(); }
+    y+=22;
+    if(qr){ const qw=190, qh=190*(qr.height/qr.width); if(!dry) ctx.drawImage(qr,W/2-qw/2,y,qw,qh); y+=qh+14; }
+    put('Scan & Pay',20,false,'center',y); y+=30;
+    put(S.settings.footer||'Thank you, visit again',19,false,'center',y,'#444'); y+=30;
     return y;
   };
-  const H=draw(true)+P;
+  const cardInner=draw(true);
+  const H=cardInner+P+14;
   cv.width=W*SC; cv.height=H*SC; ctx.setTransform(SC,0,0,SC,0,0);
   ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
   ctx.save(); ctx.translate(W/2,H/2); ctx.rotate(-0.42); ctx.font=F(paper80?150:110,true); ctx.fillStyle='rgba(59,130,246,0.22)'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('TSK-14',0,0); ctx.restore();
+  ctx.strokeStyle='#b5b5b5'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(14,14,W-28,H-28,28); ctx.stroke();
   draw(false);
   return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png'));
 }
+
 function readRows(scope){
   return [...document.querySelectorAll(scope+' .row')].map(r=>({p:r.querySelector('[name=p]').value.trim(),kg:num(r.querySelector('[name=kg]').value),rate:num(r.querySelector('[name=rate]').value),disc:num(r.querySelector('[name=disc]').value)})).filter(i=>i.p&&i.kg>0).map(i=>({...i,amt:num(i.kg*i.rate-i.disc)}));
 }
