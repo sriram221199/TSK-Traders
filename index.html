@@ -137,7 +137,7 @@ button:active{transform:scale(.97)}
 .fill{background:var(--acc);height:100%;transition:width .5s cubic-bezier(.2,.7,.2,1)}
 .bulb{background:transparent;border:0;font-size:18px;padding:4px 6px;line-height:1;cursor:pointer;margin-right:4px}
 .bulb.on{background:#2d2a3e;color:#ffd166}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(10px);background:#222;color:#fff;padding:10px 14px;border-radius:8px;opacity:0;transition:.3s cubic-bezier(.2,.7,.2,1);pointer-events:none;max-width:90vw;font-size:14px;z-index:60}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(10px);background:#1d1830;color:#fff;padding:10px 14px;border-radius:8px;opacity:0;transition:.3s cubic-bezier(.2,.7,.2,1);pointer-events:none;max-width:90vw;font-size:14px;z-index:60}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #modal{position:fixed;inset:0;background:rgba(20,16,30,.45);display:flex;align-items:center;justify-content:center;overflow:auto;padding:20px;z-index:30;transition:opacity .25s ease}
 #modal.hide{display:none}
@@ -502,7 +502,7 @@ tr:hover td,tr:hover th{background:color-mix(in srgb,var(--acc) 6.5%,transparent
 html.modal-open{overflow:hidden}
 html.modal-open body{padding-right:var(--sbw,0px)}
 #toast{
-  background:color-mix(in srgb,#1d1830 92%,transparent);color:#fff;border:1px solid rgba(255,255,255,.14);
+  background:#1d1830;color:#fff;border:1px solid rgba(255,255,255,.14);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:12px 18px;border-radius:999px;font-size:13.5px;font-weight:600;
   box-shadow:0 18px 44px rgba(16,12,30,.34);bottom:22px;
 }
@@ -1392,7 +1392,7 @@ function vSalesRep(){
   const[f,to]=rng(),items=lotRows(f,to),x=periodS(f,to);
   const itemFoot=items.length?`<tr><th>${t('total')}</th><th></th><th></th><th>${rs(sum(items,'amt'))}</th>${prCell(sum(items,'pr'))}</tr>`:'';
   return `<section class="card">${periodControls()}<p class="muted" style="margin:8px 0 0">${periodLabel()}</p></section>
-<div class="cards">${statC(t('sales_c'),rs(x.sale))}<div class="stat clk" data-act="gobills" data-d="${to}"><small>${t('bills_word')}</small><b>${x.n}</b></div>${secCard('gp',t('gp'),rs(x.gp),SECURE_OPEN&&x.gp<0?'neg':'')}</div>
+<div class="cards"><span data-act="listsales" data-f="${f}" data-t="${to}" style="display:contents">${statC(t('sales_c'),rs(x.sale))}</span><div class="stat clk" data-act="gobills" data-d="${to}"><small>${t('bills_word')}</small><b>${x.n}</b></div>${secCard('gp',t('gp'),rs(x.gp),SECURE_OPEN&&x.gp<0?'neg':'')}</div>
 ${lockFormHTML()}
 <section class="card"><h2>${t('top_items')}</h2>${hbars(items.slice().sort((a,b)=>b.amt-a.amt).map(i=>({l:i.lab||i.p,v:i.amt})))}</section>
 ${itemCustHTML(f,to)}${custBillsHTML(f,to)}<section class="card"><h2>${t('item_sales')}</h2><table><tr><th>${t('item')}</th><th>${t('qty')}</th><th>${t('rate_unit')}</th><th>${t('amount')}</th><th>${t('profit')}</th></tr>${items.map(i=>`<tr><td>${esc(i.lab||i.p)}</td><td>${i.kg} ${unitOf(i.p)}</td><td>${i.kg?rs(i.amt/i.kg):''}</td><td>${rs(i.amt)}</td>${prCell(i.pr)}</tr>`).join('')||`<tr><td colspan=5 class="muted">${t('no_sales_period')}</td></tr>`}${itemFoot}</table></section>
@@ -1468,7 +1468,7 @@ function vCust(){
 }
 function vColl(){
   const pays=[...S.payments].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,100).map(p=>`<tr><td>${dfmt(p.date)}</td><td>${esc(cust(p.cid).name)}</td><td>${rs(p.amt)}</td><td><button class="ghost" data-act="editpay" data-id="${p.id}">${t('edit')}</button> ${delBtn('payments',p.id)}</td></tr>`).join('');
-  return `<section class="card"><h2>${t('total_collectable')}</h2><div class="stat" style="max-width:260px"><small>${t('total_to_collect')}</small><b class="neg">${rs(pendingTotal())}</b></div></section>
+  return `<section class="card"><h2>${t('total_collectable')}</h2><div class="stat" data-act="listpend" style="max-width:260px"><small>${t('total_to_collect')}</small><b class="neg">${rs(pendingTotal())}</b></div></section>
 <section class="card"><input data-qf="coll" data-target="clist2" placeholder="${t('search_customer')}" value="${esc(QS.coll||'')}" style="margin-bottom:10px"><table><tr><th>#</th><th>${t('customer')}</th><th>${t('phone')}</th><th>${t('balance')}</th></tr><tbody id="clist2">${collRows(QS.coll)}</tbody></table><div class="muted" id="cnt-coll" style="text-align:right;margin-top:6px">${t('total_count')}: ${CNT.coll}</div></section>
 <section class="card"><h2>${t('recent_receipts')}</h2><table><tr><th>${t('date')}</th><th>${t('customer')}</th><th>${t('amount')}</th><th></th></tr>${pays||`<tr><td colspan=4 class="muted">${t('no_data')}</td></tr>`}</table></section>`;
 }
@@ -1476,7 +1476,7 @@ const supName=id=>S.suppliers.find(x=>x.id===id)?.name||'-';
 function vSup(){
   const hist=[...S.spays].reverse().slice(0,50).map(p=>`<tr><td>${dfmt(p.date)}</td><td>${esc(supName(p.sid))}</td><td>${rs(p.amt)}</td><td><button class="ghost" data-act="edsp" data-id="${p.id}">${t('edit')}</button> ${delBtn('spays',p.id)}</td></tr>`).join('');
   return `<div class="datebar"><label>${t('date')}<input type="date" data-sbd value="${SDATE||today()}"></label></div><section class="card"><h2>${t('add_supplier')}</h2><form data-form="sup"><div class="g2"><label>${req(t('shop_name'))}<input name="name" required></label><label>${t('phone')}<input name="phone" inputmode="tel"></label><label>${t('i_owe_open')}<input name="open" type="number" step="any" autocomplete="off"></label></div><div><button class="pri">${t('add_supplier')}</button></div></form></section>
-<section class="card"><h2>${t('total_payable')}</h2><div class="stat" style="max-width:260px"><small>${t('total_i_owe')}</small><b class="neg">${rs(payableTotal())}</b></div></section>
+<section class="card"><h2>${t('total_payable')}</h2><div class="stat" data-act="listpay" style="max-width:260px"><small>${t('total_i_owe')}</small><b class="neg">${rs(payableTotal())}</b></div></section>
 <section class="card"><h2>${t('suppliers')}</h2><input data-qf="sup" data-target="slist2" placeholder="${t('search_supplier')}" value="${esc(QS.sup||'')}" style="margin-bottom:10px"><table><tr><th>${t('shop_name')}</th><th>${t('phone')}</th><th>${t('i_owe')}</th><th>${t('pay_supplier')}</th><th></th></tr><tbody id="slist2">${supRows(QS.sup)}</tbody></table><div class="muted" id="cnt-sup" style="text-align:right;margin-top:6px">${t('total_count')}: ${CNT.sup}</div></section>
 <section class="card"><h2>${t('recent_supplier_pay')}</h2><table><tr><th>${t('date')}</th><th>${t('supplier')}</th><th>${t('amount')}</th><th></th></tr>${hist||`<tr><td colspan=4 class="muted">${t('no_payments')}</td></tr>`}</table></section>`;
 }
@@ -1794,7 +1794,7 @@ async function billPng(s){
   cv.width=W*SC; cv.height=H*SC; ctx.setTransform(SC,0,0,SC,0,0);
   ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
   ctx.save(); ctx.translate(W/2,H/2); ctx.rotate(-0.42); ctx.font=F(paper80?150:110,true); ctx.fillStyle='rgba(59,130,246,0.22)'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('TSK-14',0,0); ctx.restore();
-  ctx.strokeStyle='#b5b5b5'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(14,14,W-28,H-28,28); ctx.stroke();
+  ctx.strokeStyle='#111111'; ctx.lineWidth=5; ctx.beginPath(); ctx.roundRect(14,14,W-28,H-28,28); ctx.stroke();
   draw(false);
   return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png'));
 }
@@ -2347,6 +2347,38 @@ async function shareBill(id){
   msg(t('pdf_hint'));
   
 }
+function openListPop(title,html,fname){
+  window.__LP={title:title,html:html,fname:fname||title};
+  openModal('<h2>'+esc(title)+'</h2>'+html+'<div class="btns" style="margin-top:12px"><button class="pri" data-act="lpimg">'+t('download_img')+'</button><button class="ghost" data-act="close">'+t('close')+'</button></div>');
+}
+ACT.lpimg=async()=>{
+  const L=window.__LP; if(!L)return;
+  try{ const b=await imgFromHTML(L.html,esc(L.title)); send('TSK Traders - '+String(L.fname).replace(/[\\\/:*?"<>|]/g,'')+'.png',await b.arrayBuffer(),'image/png') }
+  catch(e){ msg(t('save_fail','image')) }
+};
+ACT.listsales=(ds)=>{
+  const f=ds.f, to=ds.t;
+  const list=S.sales.filter(s=>s.date>=f&&s.date<=to).sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:0));
+  const rows=list.map(s=>{
+    const its=(s.items||[]).map(i=>esc(i.lab||i.p)+' '+num(i.kg)+' '+unitOf(i.p)+' @ '+rs(i.rate)).join(', ');
+    return '<tr><td>'+dfmt(s.date)+'</td><td>'+esc(billNoOf(s))+'</td><td>'+esc(cust(s.cid).name)+'</td><td>'+its+'</td><td>'+rs(s.total)+'</td></tr>';
+  }).join('');
+  const tot=list.reduce((a,s)=>a+num(s.total),0);
+  openListPop(t('sales_c'), '<div class="tw"><table><tr><th>'+t('date')+'</th><th>'+t('bill')+'</th><th>'+t('customer')+'</th><th>'+t('item')+'</th><th>'+t('total')+'</th></tr>'+(rows||'<tr><td colspan="5" class="muted">'+t('no_data')+'</td></tr>')+'<tr><td colspan="4"><b>'+t('total')+'</b></td><td><b>'+rs(tot)+'</b></td></tr></table></div>', 'Sales '+f+' to '+to);
+};
+ACT.listpend=()=>{
+  const list=S.customers.filter(c=>num(c.bal)>0);
+  const rows=list.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone||'')+'</td><td>'+(c.def?t('is_default'):'')+'</td><td>'+rs(c.bal)+'</td></tr>').join('');
+  const tot=list.reduce((a,c)=>a+num(c.bal),0);
+  openListPop(t('total_to_collect'), '<div class="tw"><table><tr><th>'+t('customer')+'</th><th>'+t('phone')+'</th><th></th><th>'+t('balance')+'</th></tr>'+(rows||'<tr><td colspan="4" class="muted">'+t('no_dues')+'</td></tr>')+'<tr><td colspan="3"><b>'+t('total')+'</b></td><td><b>'+rs(tot)+'</b></td></tr></table></div>', 'Pending customers');
+};
+ACT.listpay=()=>{
+  const today0=today();
+  const list=S.suppliers.map(s=>({s:s,b:supBalOn(s.id,today0)})).filter(x=>x.b>0);
+  const rows=list.map(x=>'<tr><td>'+esc(x.s.name)+'</td><td>'+esc(x.s.phone||'')+'</td><td>'+rs(x.b)+'</td></tr>').join('');
+  const tot=list.reduce((a,x)=>a+x.b,0);
+  openListPop(t('total_i_owe'), '<div class="tw"><table><tr><th>'+t('suppliers')+'</th><th>'+t('phone')+'</th><th>'+t('balance')+'</th></tr>'+(rows||'<tr><td colspan="3" class="muted">'+t('no_dues')+'</td></tr>')+'<tr><td colspan="2"><b>'+t('total')+'</b></td><td><b>'+rs(tot)+'</b></td></tr></table></div>', 'Payable suppliers');
+};
 const _v=document.getElementById('view');if(_v){_v.classList.add('sk');setTimeout(()=>_v.classList.remove('sk'),700)}
 </script>
 </body>
