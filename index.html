@@ -1668,7 +1668,15 @@ ACT.rm=(ds,b)=>{const box=b.closest('.rows');b.closest('.row').remove();calc('#'
 ACT.bill=({id})=>openBill(id);
 ACT.close=()=>closeModal();
 ACT.print=()=>{try{window.print()}catch(e){msg(t('save_fail','print'))}};
-function loadScr(u){return new Promise((res,rej)=>{if(window.html2canvas)return res();const s=document.createElement('script');s.src=u;s.onload=()=>res();s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
+function loadScr(u){
+  if(window.html2canvas)return Promise.resolve();
+  const add=src=>new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=()=>res();e.onerror=()=>rej(new Error('script'));document.head.appendChild(e)});
+  /* html2canvas-pro understands color-mix()/modern CSS colors used in the upgraded CSS; the old html2canvas 1.4.1 crashes on them */
+  return add('https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js').catch(()=>add(u).then(()=>{
+    const orig=window.html2canvas;
+    window.html2canvas=(el,o)=>orig(el,Object.assign({},o,{onclone:d=>{d.querySelectorAll('style').forEach(st=>{st.textContent=st.textContent.replace(/color-mix\((?:[^()]|\([^()]*\))*\)/g,'transparent')})}}));
+  }));
+}
 async function billPng(s){
   await loadScr('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
   const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:430px;background:#ffffff;padding:26px 20px;color:#000000;font-size:15px;font-weight:500;--ink:#000000;--muted:#2b2b2b;--line:#8a8a8a;--card:#ffffff;--acc:#3f2a7a';
@@ -1682,7 +1690,7 @@ ACT.share=({id})=>shareBill(id);
 async function shareBill(id){
   const s=S.sales.find(x=>x.id===id)||DRAFT[id];if(!s)return;const c=cust(s.cid);
   const txt=bizName()+' - '+t('bill')+' '+billNoOf(s)+' ('+dfmt(s.date)+'): '+t('bill_total')+' '+rs(s.total)+', '+t('balance')+' '+bl(s.bal);
-  const pb=await billPng(s);const file=new File([pb],fname(s).replace(/\.pdf$/,'.png'),{type:'image/png'});
+  let pb;try{pb=await billPng(s)}catch(e){return msg(t('save_fail','image'))}const file=new File([pb],fname(s).replace(/\.pdf$/,'.png'),{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fname(s),text:txt});return}catch(e){if(e.name==='AbortError')return}}
   let p=(c.phone||'').replace(/\D/g,'');if(p.length===10)p='91'+p;
   window.open('https://wa.me/'+p+'?text='+encodeURIComponent(txt),'_blank');
