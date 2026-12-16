@@ -147,7 +147,9 @@ button:active{transform:scale(.97)}
 .lockbox form{margin-top:12px}
 .tip{border-left:4px solid var(--acc)}
 .bill{border:2px solid var(--line);border-radius:12px;padding:16px}
-.bill table th,.bill table td{border:1px solid var(--line)}
+.bill table{width:100%;border-collapse:collapse;table-layout:auto}
+.bill table th,.bill table td{border:1px solid var(--line);vertical-align:middle}
+.bill table td:last-child,.bill table th:last-child{text-align:right;white-space:nowrap}
 .totbox{margin-left:auto;min-width:280px;border:2px solid var(--acc);border-radius:10px;padding:10px 14px}
 .totbox div{display:flex;justify-content:space-between;padding:4px 0}
 .totbox .big{font-weight:700;font-size:17px;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
@@ -513,6 +515,7 @@ html.modal-open body{padding-right:var(--sbw,0px)}
 #lock{background:radial-gradient(900px 500px at 15% 10%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 60%),var(--bg)}
 .lockbox{border-radius:24px;box-shadow:var(--shadow-lg);padding:26px;border:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
 .bill{border:1px solid color-mix(in srgb,var(--line) 86%,transparent);border-radius:18px;padding:18px;background:var(--card);box-shadow:var(--shadow-sm)}
+.bill table{width:100%}
 .bill table th,.bill table td{border:1px solid color-mix(in srgb,var(--line) 78%,transparent)}
 .totbox{border:1.5px solid color-mix(in srgb,var(--acc) 44%,var(--line));border-radius:14px;padding:12px 16px;background:color-mix(in srgb,var(--acc) 4%,transparent)}
 .totbox .big{font-size:18px}
@@ -653,7 +656,7 @@ html.modal-open body{padding-right:var(--sbw,0px)}
   #undobar{bottom:64px;max-width:94vw}
   #toast{max-width:92vw;text-align:center}
   .bill{padding:12px;border-radius:14px;font-size:12.5px}
-  .bill table{font-size:12px}
+  .bill table{width:100%;font-size:12px}
   .bill table th{white-space:normal;line-height:1.25}
   .bill th,.bill td{padding:6px 5px}
   .totbox{min-width:0;width:100%;padding:10px 12px}
@@ -1668,60 +1671,23 @@ ACT.rm=(ds,b)=>{const box=b.closest('.rows');b.closest('.row').remove();calc('#'
 ACT.bill=({id})=>openBill(id);
 ACT.close=()=>closeModal();
 ACT.print=()=>{try{window.print()}catch(e){msg(t('save_fail','print'))}};
-function loadScr(u){
-  if(window.html2canvas)return Promise.resolve();
-  const add=src=>new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=()=>res();e.onerror=()=>rej(new Error('script'));document.head.appendChild(e)});
-  /* html2canvas-pro understands color-mix()/modern CSS colors used in the upgraded CSS; the old html2canvas 1.4.1 crashes on them */
-  return add('https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js').catch(()=>add(u).then(()=>{
-    const orig=window.html2canvas;
-    window.html2canvas=(el,o)=>orig(el,Object.assign({},o,{onclone:d=>{d.querySelectorAll('style').forEach(st=>{st.textContent=st.textContent.replace(/color-mix\((?:[^()]|\([^()]*\))*\)/g,'transparent')})}}));
-  }));
-}
+function loadScr(u){return new Promise((res,rej)=>{if(window.html2canvas)return res();const s=document.createElement('script');s.src=u;s.onload=()=>res();s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
 async function billPng(s){
   await loadScr('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-  const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:430px;background:#ffffff;padding:26px 20px;color:#000000;font-size:15px;font-weight:500;--ink:#000000;--muted:#2b2b2b;--line:#8a8a8a;--card:#ffffff;--acc:#3f2a7a';
-  h.innerHTML='<div style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) rotate(-25deg);text-align:center;font-size:110px;font-weight:900;letter-spacing:6px;color:rgba(59,130,246,0.22);pointer-events:none;white-space:nowrap;z-index:0">TSK-14</div><div style="position:relative;z-index:1">'+billHTML(s).replace(/<div class="btns noprint"[\s\S]*$/,'')+'</div>';document.body.appendChild(h);
-  try{const cv=await html2canvas(h,{scale:2,backgroundColor:'#ffffff'});return await new Promise(r=>cv.toBlob(r,'image/png'))}finally{h.remove()}
+  const paper80=(S.settings.paper||'80')!=='58';
+  const w=paper80?660:430; const fs=paper80?15:13;
+  const h=document.createElement('div');
+  h.style.cssText='position:fixed;left:-10000px;top:0;width:'+w+'px;box-sizing:border-box;background:#ffffff;padding:18px 16px;color:#000000;font-size:'+fs+'px;font-weight:500;line-height:1.5;overflow:hidden;--ink:#000000;--muted:#2b2b2b;--line:#8a8a8a;--card:#ffffff;--acc:#3f2a7a;--head:#eeeeee;--acc-soft:#eeeeee;--acc-line:#bbbbbb;--bg:#ffffff;--shadow-sm:none;--shadow-md:none;--shadow-lg:none';
+  const billH=billHTML(s).replace(/<div class="btns noprint"[\s\S]*$/,'');
+  h.innerHTML='<style>.bill-cap .bill{background:transparent!important;background-image:none!important;box-shadow:none!important;width:100%;box-sizing:border-box;overflow:hidden}.bill-cap table{table-layout:fixed;width:100%}.bill-cap td,.bill-cap th{word-break:break-word;white-space:normal!important}</style>'
+    +'<div style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) rotate(-26deg);text-align:center;font-size:'+(paper80?110:80)+'px;font-weight:900;letter-spacing:4px;color:rgba(59,130,246,0.22);pointer-events:none;white-space:nowrap;z-index:0">TSK-14</div>'
+    +'<div class="bill-cap" style="position:relative;z-index:1">'+billH+'</div>';
+  document.body.appendChild(h);
+  try{
+    const cv=await html2canvas(h,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+    return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png'));
+  } finally { h.remove(); }
 }
-ACT.dlnew=async()=>{const f=CC_FORM;if(!f)return;const s=saveBill(new FormData(f),'save');if(!s)return;afterBill(s,'save');try{const b=await billPng(s);send('TSK Traders - '+s.date+' - Bill '+billNoOf(s)+'.png',await b.arrayBuffer(),'image/png')}catch(e){msg(t('save_fail','image'))}};
-ACT.pdf=async({id})=>{const s=S.sales.find(x=>x.id===id);if(!s)return;try{const b=await billPng(s);send('TSK Traders - '+s.date+' - Bill '+billNoOf(s)+'.png',await b.arrayBuffer(),'image/png')}catch(e){msg(t('save_fail','image'))}};
-ACT.backup=()=>send('backup_'+today()+'.json',JSON.stringify(S),'application/json');
-ACT.share=({id})=>shareBill(id);
-async function shareBill(id){
-  const s=S.sales.find(x=>x.id===id)||DRAFT[id];if(!s)return;const c=cust(s.cid);
-  const txt=bizName()+' - '+t('bill')+' '+billNoOf(s)+' ('+dfmt(s.date)+'): '+t('bill_total')+' '+rs(s.total)+', '+t('balance')+' '+bl(s.bal);
-  let pb;try{pb=await billPng(s)}catch(e){return msg(t('save_fail','image'))}const file=new File([pb],fname(s).replace(/\.pdf$/,'.png'),{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fname(s),text:txt});return}catch(e){if(e.name==='AbortError')return}}
-  let p=(c.phone||'').replace(/\D/g,'');if(p.length===10)p='91'+p;
-  window.open('https://wa.me/'+p+'?text='+encodeURIComponent(txt),'_blank');
-  msg(t('pdf_hint'));
-  
-}
-ACT.editc=({id})=>{const c=cust(id);if(!c.id)return;openModal(`<h2>${t('edit_customer')}</h2><form data-form="editc"><input type="hidden" name="id" value="${c.id}"><div class="g2"><label>${req(t('name'))}<input name="name" value="${esc(c.name)}" required autocomplete="off"></label><label>${t('phone')}<input name="phone" inputmode="tel" value="${esc(c.phone)}" autocomplete="off"></label><label>${t('bal_label')}<input name="bal" type="number" step="any" value="${c.bal}" autocomplete="off"></label><label class="chk"><span><input type="checkbox" name="def" ${c.def?'checked':''} style="width:auto"> ${t('is_default')}</span></label></div><div class="btns"><button class="pri">${t('save_edit')}</button><button type="button" class="ghost" data-act="close">${t('cancel')}</button></div></form>`)};
-ACT.edits=({id})=>{const s=S.suppliers.find(x=>x.id===id);if(!s)return;openModal(`<h2>${t('edit_supplier')}</h2><form data-form="edits"><input type="hidden" name="id" value="${s.id}"><div class="g2"><label>${req(t('shop_name'))}<input name="name" value="${esc(s.name)}" required autocomplete="off"></label><label>${t('phone')}<input name="phone" inputmode="tel" value="${esc(s.phone)}" autocomplete="off"></label><label>${t('bal_label_sup')}<input name="bal" type="number" step="any" value="${s.bal}" autocomplete="off"></label></div><div class="btns"><button class="pri">${t('save_edit')}</button><button type="button" class="ghost" data-act="close">${t('cancel')}</button></div></form>`)};
-ACT.editp=({id})=>{const p=S.purchases.find(x=>x.id===id);if(!p)return;openModal(`<h2>${t('edit_purchase')}</h2><form data-form="editp"><input type="hidden" name="id" value="${p.id}">${purchaseFields(p)}<div class="btns"><button class="pri">${t('save_edit')}</button><button type="button" class="ghost" data-act="close">${t('cancel')}</button></div></form>`)};
-ACT.edita=({id})=>{const a=S.adj.find(x=>x.id===id);if(!a)return;openModal(`<h2>${t('edit_adj')}</h2><form data-form="edita"><input type="hidden" name="id" value="${a.id}"><div class="g2"><label>${t('date')}<input type="date" name="date" value="${a.date}"></label><label>${req(t('item'))}${prodSel(1,a.p)}</label><label>${req(t('qty_pm'))}<input name="kg" type="number" step="any" required value="${a.kg}"></label><label>${t('reason')}<input name="why" value="${esc(a.why||'')}"></label></div><div class="btns"><button class="pri">${t('save_edit')}</button><button type="button" class="ghost" data-act="close">${t('cancel')}</button></div></form>`)};
-ACT.editbill=({id})=>{
-  const s=S.sales.find(x=>x.id===id);if(!s)return;
-  const rows=s.items.map(i=>rowHTML(i)).join('');
-  openModal(`<h2>${t('edit_bill')} - ${billNoOf(s)}</h2><form data-form="editbill"><input type="hidden" name="id" value="${s.id}"><div class="g2"><label>${req(t('customer'))}<select name="cid">${[...S.customers].sort(byBal).map(c=>`<option value="${c.id}" ${c.id===s.cid?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><label>${t('date')}<input type="date" name="date" value="${s.date}"></label></div><div class="row rowhead"><span>${t('item')}</span><span>${t('qty')}</span><span>${t('rate_unit')}</span><span>${t('total')}</span><span></span></div><div id="erows" class="rows">${rows}</div><div><button type="button" class="ghost" data-act="addrow" data-target="erows">${t('add_item')}</button></div><div class="g2"><label>${t('paid_now')}<input type="number" name="paid" min="0" step="any" value="${s.paid}"></label><input type="hidden" name="pmode" value="${s.pmode||''}"><div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="ghost" data-act="cashcarry" style="flex:1">CoC</button><button type="button" class="ghost" data-act="btb" style="flex:1">BtB</button></div><input type="hidden" name="odisc" value="${s.odisc||0}"><div class="tot">${t('bill_total')}: <b class="tt"></b></div></div><div class="btns"><button class="pri">${t('save_edit')}</button><button type="button" class="ghost" data-act="close">${t('cancel')}</button></div></form>`);
-  calc('#erows');
-};
-ACT.bizedit=()=>{BIZ_EDIT=true;render()};
-ACT.bizcancel=()=>{BIZ_EDIT=false;render()};
-ACT.del=({k,id})=>{
-  if(pend!==k+id){pend=k+id;return msg(t('confirm_delete'))}
-  pend='';
-  const o=S[k].find(x=>x.id===id);if(!o)return;
-  if(k==='customers'&&S.sales.some(s=>s.cid===id))return msg(t('bills_exist'));
-  if(k==='sales'){const c=S.customers.find(x=>x.id===o.cid);if(c)c.bal=num(c.bal-(o.total-o.paid))}
-  if(k==='purchases'&&o.sid){const s=S.suppliers.find(x=>x.id===o.sid);if(s)s.bal=num(s.bal-(o.cost-(o.paid??o.cost)))}
-  if(k==='payments'){const c=S.customers.find(x=>x.id===o.cid);if(c)c.bal=num(c.bal+o.amt)}
-  if(k==='spays'){const s=S.suppliers.find(x=>x.id===o.sid);if(s)s.bal=num(s.bal+o.amt)}
-  S[k]=S[k].filter(x=>x.id!==id);save();msg(t('deleted'));render();
-};
-
-/* ---------- Sales helpers ---------- */
 function readRows(scope){
   return [...document.querySelectorAll(scope+' .row')].map(r=>({p:r.querySelector('[name=p]').value.trim(),kg:num(r.querySelector('[name=kg]').value),rate:num(r.querySelector('[name=rate]').value),disc:num(r.querySelector('[name=disc]').value)})).filter(i=>i.p&&i.kg>0).map(i=>({...i,amt:num(i.kg*i.rate-i.disc)}));
 }
