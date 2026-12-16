@@ -1463,7 +1463,7 @@ function collRows(q){
   return rows||`<tr><td colspan=4 class="muted">${t('no_dues')}</td></tr>`;
 }
 function vCust(){
-  return `<section class="card"><h2>${t('add_customer')}</h2><form data-form="cust"><div class="g2"><label>${req(t('name'))}<input name="name" required></label><label>${t('phone')}<input name="phone" inputmode="tel"></label><label>${t('bal_due')}<input name="open" type="number" step="any" autocomplete="off"></label><label class="chk"><span><input type="checkbox" name="def" style="width:auto"> ${t('is_default')}</span></label></div><div><button class="pri">${t('add_customer')}</button></div></form></section>
+  return `<div class="cards"><div class="stat" data-act="listpend"><small>${t('total_to_collect')}</small><b class="neg">${rs(pendingTotal())}</b></div><div class="stat" data-act="listdef"><small>${t('default_bal')}</small><b>${rs(defaultTotal())}</b></div></div><section class="card"><h2>${t('add_customer')}</h2><form data-form="cust"><div class="g2"><label>${req(t('name'))}<input name="name" required></label><label>${t('phone')}<input name="phone" inputmode="tel"></label><label>${t('bal_due')}<input name="open" type="number" step="any" autocomplete="off"></label><label class="chk"><span><input type="checkbox" name="def" style="width:auto"> ${t('is_default')}</span></label></div><div><button class="pri">${t('add_customer')}</button></div></form></section>
 <section class="card"><h2>${t('customers_balance')}</h2><div class="cards" style="margin-bottom:12px"><div class="stat"><small>${t('total_to_collect')}</small><b class="neg">${rs(pendingTotal())}</b></div><div class="stat"><small>${t('default_bal')}</small><b class="neg">${rs(defaultTotal())}</b></div></div><div class="btns" style="margin-bottom:8px"><label class="chk"><span><input type="checkbox" data-cf="pend" ${CF.pend?'checked':''} style="width:auto"> ${t('show_pend')}</span></label><label class="chk"><span><input type="checkbox" data-cf="def" ${CF.def?'checked':''} style="width:auto"> ${t('show_default')}</span></label><label class="chk"><span><input type="checkbox" data-cf="nop" ${CF.nop?'checked':''} style="width:auto"> ${t('show_nop')}</span></label><label class="chk"><span><input type="checkbox" data-cf="all" ${CF.all?'checked':''} style="width:auto"> ${t('show_all')}</span></label></div><input data-qf="cust" data-target="clist" placeholder="${t('search_customer')}" value="${esc(QS.cust||'')}" style="margin-bottom:10px"><table><tr><th>${t('name')}</th><th>${t('phone')}</th><th>${t('balance')}</th><th>${t('receive')}</th><th></th></tr><tbody id="clist">${custRows(QS.cust)}</tbody></table><div class="muted" id="cnt-cust" style="text-align:right;margin-top:6px">${t('total_count')}: ${CNT.cust}</div></section>`;
 }
 function vColl(){
@@ -1573,7 +1573,7 @@ function vAbout(){
   if(BIZ_EDIT)return `<section class="card"><h2>${t('edit_business')}</h2><form data-form="set"><div class="g2"><label>${req(t('business_name'))}<input name="name" value="${esc(st.name)}" required></label><label>${t('address')}<input name="addr" value="${esc(st.addr)}"></label><label>${t('phone_l')}<input name="phone" value="${esc(st.phone)}"></label><label>${t('owner_name')}<input name="owner" value="${esc(st.owner||'')}"></label><label>${t('gstin')}<input name="gstin" value="${esc(st.gstin||'')}"></label><label>${t('bank')}<input name="bank" value="${esc(st.bank||'')}"></label><label>${t('greet')}<input name="greet" value="${esc(st.greet||'')}"></label><label>${t('footer')}<input name="footer" value="${esc(st.footer||'')}"></label></div><div class="btns"><button class="pri">${t('save')}</button><button type="button" class="ghost" data-act="bizcancel">${t('cancel')}</button></div></form></section>`;
   const row=(l,v)=>`<tr><th style="width:200px">${l}</th><td>${esc(v)||'-'}</td></tr>`;
   return `<section class="card"><h2>${t('about_business')}</h2><table>${row(t('business_name'),st.name)}${row(t('gstin'),st.gstin)}${row(t('bank'),st.bank)}${row(t('greet'),st.greet)}${row(t('footer'),st.footer)}${row(t('address'),st.addr)}${row(t('phone_l'),st.phone)}${row(t('owner_name'),st.owner)}</table><div class="btns"><button class="pri" data-act="bizedit">${t('edit_details')}</button></div></section>
-<section class="card"><h2>Scan &amp; Pay</h2><img src="${QR_SRC}" alt="QR" style="width:220px;max-width:100%"></section>
+<section class="card"><h2>Scan &amp; Pay</h2>${PAYTM_HTML}<img src="${QR_SRC}" alt="QR" style="width:220px;max-width:100%"></section>
 ${empSection()}`;
 }
 function histBtnHTML(){
@@ -1654,7 +1654,7 @@ function billHTML(s){
 <p><b>${t('customer')}:</b> ${esc(c.name)}${c.phone?' &middot; '+t('phone_l')+': '+esc(c.phone):''}</p>
 <table><tr><th>#</th><th>${t('item')}</th><th>${t('qty')}</th><th>${t('rate_unit')}</th><th style="text-align:right">${t('amount')}</th></tr>${s.items.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.lab||i.p)}</td><td>${i.kg} ${unitOf(i.p)}</td><td>${rs(i.rate)}</td><td style="text-align:right">${rs(i.amt)}</td></tr>`).join('')}</table>
 <div class="totbox" style="margin-top:12px">${(num(s.disc)+num(s.odisc))>0?`<div><span>${t('disc_total')}</span><span>- ${rs(num(s.disc)+num(s.odisc))}</span></div>`:''}<div><span>${t('bill_total')}</span><b>${rs(s.total)}</b></div><div><span>${t('balance')} (old)</span><span>${bl(s.prev)}</span></div><div style="border-top:1px solid var(--line);padding-top:4px"><span>${t('total')}</span><b>${rs(num(s.total)+num(s.prev))}</b></div><div><span>${t('paid_now')}</span><span>- ${rs(s.paid)}</span></div><div class="big"><span>${t('final_balance')}</span><span>${bl(s.bal)}</span></div></div>
-<div style="text-align:center;margin-top:14px"><img src="${QR_SRC}" alt="QR" style="width:150px;max-width:60%"><div class="muted">Scan &amp; Pay</div></div>
+<div style="text-align:center;margin-top:14px">${PAYTM_HTML}<img src="${QR_SRC}" alt="QR" style="width:150px;max-width:60%"><div class="muted">Scan &amp; Pay</div></div>
 ${S.settings.footer?`<p class="muted" style="text-align:center;margin-top:12px">${esc(S.settings.footer)}</p>`:''}</div>
 <div class="btns noprint" style="align-items:center"><button class="pri" data-act="pdf" data-id="${s.id}">${t('download_img')}</button><button class="wa ibtn" data-act="share" data-id="${s.id}" title="${t('share_bill')}" aria-label="${t('share_bill')}">${IC_SHARE}</button><button class="ghost ibtn" data-act="print" title="${t('print')}" aria-label="${t('print')}">${IC_PRINT}</button><button class="ghost ibtn" data-act="qr" title="QR" aria-label="QR">${IC_QR}</button>${isD?'':`<button class="ghost" data-act="editbill" data-id="${s.id}">${t('edit_bill')}</button>`}<button class="ghost" data-act="close">${t('close')}</button></div>`;
 }
@@ -1744,13 +1744,13 @@ async function billPng(s){
     let y=P+14;
     const put=(str,sz,b,align,yy,col,pad)=>{ if(dry)return; ctx.font=F(sz,b); ctx.fillStyle=col||'#111'; ctx.textBaseline='top'; ctx.textAlign=align; const x=align==='center'?W/2:(align==='right'?W-P-(pad||0):P+(pad||0)); ctx.fillText(str,x,yy); };
     const para=(str,sz,b,align,col)=>{ wrap(str,iw,sz,b).forEach(l=>{ put(l,sz,b,align,y,col); y+=sz*1.35; }); };
-    para(S.settings.greet||'ஓம் முருகா',22,true,'center');
-    para('குருவாய் வருவாய் அருள்வாய் குகனே',18,false,'center','#333');
-    para(bizName(),40,true,'center');
-    if(S.settings.owner) para(S.settings.owner,20,true,'center');
-    if(S.settings.addr) para(S.settings.addr,20,false,'center');
-    if(S.settings.phone) para(S.settings.phone,20,false,'center');
-    if(S.settings.gstin) para('GSTIN: '+S.settings.gstin,18,false,'center');
+    para(S.settings.greet||'ஓம் முருகா',22,true,'center','#c62828');
+    para('குருவாய் வருவாய் அருள்வாய் குகனே',18,false,'center','#c62828');
+    para(bizName(),40,true,'center','#c62828');
+    if(S.settings.owner) para(S.settings.owner,20,true,'center','#1e7d32');
+    if(S.settings.addr) para(S.settings.addr,20,false,'center','#1e7d32');
+    if(S.settings.phone) para(S.settings.phone,20,false,'center','#1e7d32');
+    if(S.settings.gstin) para('GSTIN: '+S.settings.gstin,18,false,'center','#1e7d32');
     y+=10; if(!dry){ctx.strokeStyle='#999';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();} y+=14;
     put(t('bill')+' '+billNoOf(s),21,true,'left',y); put(dfmt(s.date),21,false,'right',y); y+=34;
     if(!dry){ ctx.font=F(20,true); ctx.fillStyle='#111'; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText('Customer: ',P,y); const cw=ctx.measureText('Customer: ').width; ctx.font=F(20,false); ctx.fillText((c.name||'')+(c.phone?'  ·  Phone: '+c.phone:''),P+cw,y); }
@@ -1784,7 +1784,7 @@ async function billPng(s){
     const boxBottom=y;
     if(!dry){ ctx.strokeStyle='#2f2b7a'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.roundRect(P,boxTop,iw,boxBottom-boxTop,18); ctx.stroke(); }
     y+=22;
-    if(qr){ const qw=190, qh=190*(qr.height/qr.width); if(!dry) ctx.drawImage(qr,W/2-qw/2,y,qw,qh); y+=qh+14; }
+    if(qr){ const qw=190, qh=190*(qr.height/qr.width); ctx.font=F(30,true); const wp=ctx.measureText('pay').width, wt=ctx.measureText('tm').width; const sx=W/2-(wp+wt)/2; if(!dry){ ctx.textBaseline='top'; ctx.textAlign='left'; ctx.fillStyle='#002970'; ctx.fillText('pay',sx,y); ctx.fillStyle='#00BAF2'; ctx.fillText('tm',sx+wp,y); ctx.drawImage(qr,W/2-qw/2,y+44,qw,qh); } y+=44+qh+14; }
     put('Scan & Pay',20,false,'center',y); y+=30;
     put(S.settings.footer||'Thank you, visit again',19,false,'center',y,'#444'); y+=30;
     return y;
@@ -2020,7 +2020,7 @@ ACT.delprod=({p})=>{
   if(DEFAULT_PRODUCTS.includes(p))S.settings.hidden=[...(S.settings.hidden||[]),p];else S.settings.products=(S.settings.products||[]).filter(x=>x!==p);
   const u={...(S.settings.units||{})};delete u[p];S.settings.units=u;save();msg(t('deleted'));render('set');
 };
-ACT.qr=()=>openModal(`<div style="text-align:center"><h2>${t('qr_title')}</h2><img src="${QR_SRC}" alt="QR" style="width:min(420px,88vw)"><div style="margin-top:10px;line-height:1.5"><div style="font-size:15px;font-weight:600">${esc(S.settings.owner||'')}</div><div class="muted" style="font-size:14px">${esc(S.settings.phone||'')}</div></div></div><div class="btns" style="justify-content:center"><button class="ghost" data-act="close">${t('close')}</button></div>`);
+ACT.qr=()=>openModal(`<div style="text-align:center"><h2>${t('qr_title')}</h2>${PAYTM_HTML}<img src="${QR_SRC}" alt="QR" style="width:min(420px,88vw)"><div style="margin-top:10px;line-height:1.5"><div style="font-size:15px;font-weight:600">${esc(S.settings.owner||'')}</div><div class="muted" style="font-size:14px">${esc(S.settings.phone||'')}</div></div></div><div class="btns" style="justify-content:center"><button class="ghost" data-act="close">${t('close')}</button></div>`);
 function ledgerHTML(c){
   const rows=[];
   S.sales.filter(s=>s.cid===c.id).forEach(s=>rows.push({d:s.date,k:'bill',o:s,amt:s.paid,total:s.total}));
@@ -2351,6 +2351,12 @@ function openListPop(title,html,fname){
   window.__LP={title:title,html:html,fname:fname||title};
   openModal('<h2>'+esc(title)+'</h2>'+html+'<div class="btns" style="margin-top:12px"><button class="pri" data-act="lpimg">'+t('download_img')+'</button><button class="ghost" data-act="close">'+t('close')+'</button></div>');
 }
+ACT.listdef=()=>{
+  const list=S.customers.filter(c=>c.def);
+  const rows=list.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone||'')+'</td><td>'+rs(c.bal)+'</td></tr>').join('');
+  const tot=list.reduce((a,c)=>a+num(c.bal),0);
+  openListPop(t('default_bal'), '<div class="tw"><table><tr><th>'+t('customer')+'</th><th>'+t('phone')+'</th><th>'+t('balance')+'</th></tr>'+(rows||'<tr><td colspan="3" class="muted">'+t('no_dues')+'</td></tr>')+'<tr><td colspan="2"><b>'+t('total')+'</b></td><td><b>'+rs(tot)+'</b></td></tr></table></div>', 'Default customers');
+};
 ACT.lpimg=async()=>{
   const L=window.__LP; if(!L)return;
   try{ const b=await imgFromHTML(L.html,esc(L.title)); send('TSK Traders - '+String(L.fname).replace(/[\\\/:*?"<>|]/g,'')+'.png',await b.arrayBuffer(),'image/png') }
@@ -2379,6 +2385,7 @@ ACT.listpay=()=>{
   const tot=list.reduce((a,x)=>a+x.b,0);
   openListPop(t('total_i_owe'), '<div class="tw"><table><tr><th>'+t('suppliers')+'</th><th>'+t('phone')+'</th><th>'+t('balance')+'</th></tr>'+(rows||'<tr><td colspan="3" class="muted">'+t('no_dues')+'</td></tr>')+'<tr><td colspan="2"><b>'+t('total')+'</b></td><td><b>'+rs(tot)+'</b></td></tr></table></div>', 'Payable suppliers');
 };
+const PAYTM_HTML='<div style="font-weight:800;font-size:28px;letter-spacing:-.5px;line-height:1;margin:0 0 8px"><span style="color:#002970">pay</span><span style="color:#00BAF2">tm</span></div>';
 const _v=document.getElementById('view');if(_v){_v.classList.add('sk');setTimeout(()=>_v.classList.remove('sk'),700)}
 </script>
 </body>
