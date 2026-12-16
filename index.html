@@ -681,6 +681,14 @@ html.modal-open body{padding-right:var(--sbw,0px)}
   #mbox{box-shadow:none!important;border:0!important;border-radius:0!important;max-height:none!important;width:100%!important;padding:0!important;background:#fff!important}
 }
 </style>
+<style id="speed-up">
+/* Smoother on phones and tablets: no blur, no fixed background, short motion */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body{background-attachment:scroll!important}
+header,nav,.card,.cdl,#modal,#mbox,#toast,#undobar{background-color:var(--card)!important}
+*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.12s!important;scroll-behavior:auto!important}
+#view{contain:layout paint}
+</style>
 </head>
 <body>
 <header>
@@ -864,7 +872,7 @@ try{MENU_OPEN=localStorage.getItem('veg-menu')==='1';TIPS_ON=localStorage.getIte
 
 /* ---------- Language ---------- */
 const L={
-en:{auto_close_menu:'Close sidebar automatically when a popup opens',show_default:'Show default',show_nop:'Show no pending',show_all:'Show all customers',show_pend:'Show pending',no_balance:'No balance',view:'View',new_prefix:'New ',bill_to_bill:'Bill to bill',cash_on_carry:'Cash on carry',week:'Week',r_damaged:'Damaged',r_spoiled:'Spoiled',r_lowq:'Low quality',r_waste:'Wastage',act_saved:'Saved',act_printed:'Printed',act_shared:'Shared',act_backup:'Backup',act_downloaded:'Downloaded',act_viewed:'Viewed',act_login:'Signed in',act_logout:'Signed out',cash_bill:'Cash bill',purchase_history:'Purchase list',payments_word:'Payments',receipts_word:'receipts',fixed_expenses:'Fixed amounts: tap to add to the selected date, ✎ to change',exp_gold:'Gold',exp_chit:'Chit',exp_savings:'Savings',saved_ok:'Saved',short_stock:'short: sold more than the stock recorded',closing_list:'Closing stock entries',count_pending:'count pending',adjust_waste:'Adjust waste',adjust_waste_hint:'Moves waste into adjusted. It is not counted as loss.',moved_to_adj:'moved to adjusted',enter_pin:'Enter PIN to continue',pack_total:'Pack total (Rs)',final_balance:'Final balance',download_img:'Download image',cust_bills:'Customer wise sales',available_stock:'Available (yesterday closing + bought today)',stock_left:'Left in stock',diff_waste:'difference counted as waste',item_by_customer:'Item sales by customer',show_item:'Show',pick_date_bal:'Balance on date',extra_found:'extra found on count',waste_auto:'Waste (auto)',closing_count:'Closing stock (counted)',save_closing:'Save closing stock',pick_customer_ph:'Tap to choose, or type the number (e.g. 001)',options:'Options',show_user_history:'Show user history',period:'Period',all_users:'All users',admin_only:'Only the admin can see user history',paper_size:'Thermal receipt paper size',price_history:'Purchase price history (last 7 days)',history:'User history',history_note:'Every add, edit and delete is recorded with the user who made it.',h_time:'Time',h_user:'User',h_action:'Action',h_type:'Type',h_detail:'Detail',act_add:'Added',act_edit:'Edited',act_delete:'Deleted',deleted_undo:'Deleted',restored:'Restored',checklist:'End-of-day checklist',short_items:'items short',stock_ok:'Stock OK',search_all:'Search customer, supplier, bill or item',cust_exists:'A customer with this name already exists. Open the existing one instead.',status:'Status',status_received:'Received',download_pdf:'Download image',check_rate:'Check rate (looks like a total amount)',adj_amount:'Rate per unit (Rs)',adj_amount_hint:'Leave blank to use last rate',old_prefix:'Old ',old_stock_chk:'Old stock (carried forward)',stock_by_date:'Stock by date',opening:'Opening',closing:'Closing',stock_day_note:'Opening = previous day closing. Different rates are shown in separate rows. Sold and damaged use the oldest stock first (FIFO).',search_customer:'Search customer',search_supplier:'Search supplier',pend_def_tot:'Pending + Default',total_count:'Total',pick_customer:'Select a customer from the list',n_pd:'Pending {0} + Default {1} = {2}.',advance_word:'Advance',summary_pdf:'Download overall summary (PDF)',profit:'Profit',is_default:'Default',default_bal:'Default balance',count_stock:'Stock count (enter manually)',count_hint:'In stock is entered by you after counting. The system does not calculate it.',no_count:'Not counted yet',count_saved:'Stock count saved',set_amount_first:'Set the amount first (✎)',cash_paid_out:'Cash paid out',cust_sales:'Customer wise sales in amount',updated:'Updated',forgot_link:'Forgot password or username?',forgot_user:'Forgot username? Find it',fg_title:'Reset password',fi_title:'Find my username',back_signin:'Back to sign in',reset_btn:'Reset password',find_btn:'Show my username',code_label:'Recovery code (e.g. ABCDE-FGHIJ)',code_show:'Your recovery code is: {0}. Save it now; it is shown only once. You need it to reset password or find username.',code_note:'Save this recovery code. It is shown only once.',recovery_code:'Recovery code',code_wrong:'Name or recovery code is wrong',pw_reset:'Password changed. Sign in now.',user_found:'Your username is: {0}',reset_pw_admin:'Reset password for user',ok:'OK',cont:'Continue',users:'Users',role:'Role',admin:'Admin',staff:'Staff',add_user:'Add user',admin_only:'Only the admin can manage users.',last_admin:'At least one admin must remain.',user_added:'User added: {0}',role_saved:'Role saved',gstin:'GSTIN',upi:'UPI ID',bank:'Bank details (name, account no, IFSC)',greet:'Greeting on bill (top)',footer:'Footer note on bill',day_wise:'Day-wise breakdown',month_wise:'Month-wise breakdown',damaged_title_short:'Waste (kg)',bills_word:'Bills',avg_bill:'Average bill',n_sales:'Sales this period {0} from {1} bill(s), average per bill {2}.',n_cogs:'Cost of goods sold is {0}. Margin on the goods sold is {1}.',n_dmg:'Damaged or spoiled quantity: {0} kg.',n_loss:'Loss from damaged stock: {0}.',n_exp:'Expenses {0} in {1} entries.',n_coll:'Cash collected (advance paid in bills plus payments received): {0}.',n_pend:'Pending {0} from {1} customer(s).',n_gp:'Sales minus cost of goods sold: {0}.',n_np:'Gross profit minus loss minus expenses: {0}.',n_pay:'Payable {0} to {1} supplier(s).',disc:'Discount',disc_rs:'Discount (Rs)',odisc:'Overall discount (Rs)',disc_total:'Total discount',pick_day:'Pick day',pick_week:'Pick week',pick_month:'Pick month',pick_year:'Pick year',secure_note:'Profit and payable are hidden. Enter PIN to view.',enter_pin:'Enter 4-digit PIN',set_pin:'Set a 4-digit PIN',unlock:'Unlock',hide_values:'Hide',pin_4:'PIN must be 4 digits',pin_set:'PIN set',pin_wrong:'Wrong PIN',prev_bill:'Previous bill',prev_paid:'Paid on previous bill',tab_dash:'Dashboard',tab_srep:'Sales',tab_sales:'Billing & Payments',open:'Open',received_word:'Payment received',ledger:'Account history',recent_receipts:'Recent payments received',qr_title:'Scan & Pay',prod_used:'This item is used in records, so it cannot be deleted',tab_cust:'Customers',tab_coll:'Pending Amount',tab_sup:'Suppliers',tab_purch:'Purchases',tab_stock:'Stock',tab_exp:'Expenses',tab_about:'About',tab_set:'Settings',
+en:{auto_close_menu:'Close sidebar automatically when a popup opens',show_default:'Show default',show_nop:'Show no pending',show_all:'Show all customers',show_pend:'Show pending',no_balance:'No balance',view:'View',new_prefix:'New ',bill_to_bill:'Bill to bill',cash_on_carry:'Cash on carry',week:'Week',r_damaged:'Damaged',r_spoiled:'Spoiled',r_lowq:'Low quality',r_waste:'Wastage',act_saved:'Saved',act_printed:'Printed',act_shared:'Shared',act_backup:'Backup',act_downloaded:'Downloaded',act_viewed:'Viewed',act_login:'Signed in',act_logout:'Signed out',cash_bill:'Cash bill',purchase_history:'Purchase list',payments_word:'Payments',receipts_word:'receipts',fixed_expenses:'Fixed amounts: tap to add to the selected date, ✎ to change',exp_gold:'Gold',exp_chit:'Chit',exp_savings:'Savings',saved_ok:'Saved',short_stock:'short: sold more than the stock recorded',closing_list:'Closing stock entries',count_pending:'count pending',adjust_waste:'Adjust waste',adjust_waste_hint:'Moves waste into adjusted. It is not counted as loss.',moved_to_adj:'moved to adjusted',enter_pin:'Enter PIN to continue',pack_total:'Pack total (Rs)',final_balance:'Final balance',download_img:'Download image',cust_bills:'Customer wise sales',available_stock:'Available (yesterday closing + bought today)',stock_left:'Left in stock',diff_waste:'difference counted as waste',item_by_customer:'Item sales by customer',show_item:'Show',pick_date_bal:'Balance on date',extra_found:'extra found on count',waste_auto:'Waste (auto)',closing_count:'Closing stock (counted)',save_closing:'Save closing stock',pick_customer_ph:'Tap to choose, or type the number (e.g. 001)',options:'Options',show_user_history:'Show user history',period:'Period',all_users:'All users',admin_only:'Only the admin can see user history',paper_size:'Thermal receipt paper size',price_history:'Purchase price history (last 7 days)',history:'User history',history_note:'Every add, edit and delete is recorded with the user who made it.',h_time:'Time',h_user:'User',h_action:'Action',h_type:'Type',h_detail:'Detail',act_add:'Added',act_edit:'Edited',act_delete:'Deleted',deleted_undo:'Deleted',restored:'Restored',checklist:'End-of-day checklist',short_items:'items short',stock_ok:'Stock OK',search_all:'Search customer, supplier, bill or item',cust_exists:'A customer with this name already exists. Open the existing one instead.',status:'Status',status_received:'Received',download_pdf:'Download image',check_rate:'Check rate (looks like a total amount)',adj_amount:'Rate per unit (Rs)',adj_amount_hint:'Leave blank to use last rate',old_prefix:'Old ',old_stock_chk:'Old stock (carried forward)',stock_by_date:'Stock by date',opening:'Opening',closing:'Closing',stock_day_note:'Opening = previous day closing. Different rates are shown in separate rows. Sold and damaged use the oldest stock first (FIFO).',search_customer:'Search customer',search_supplier:'Search supplier',pend_def_tot:'Pending + Default',total_count:'Total',pick_customer:'Select a customer from the list',n_pd:'Pending {0} + Default {1} = {2}.',advance_word:'Advance',summary_pdf:'Download overall summary (image)',profit:'Profit',is_default:'Default',default_bal:'Default balance',count_stock:'Stock count (enter manually)',count_hint:'In stock is entered by you after counting. The system does not calculate it.',no_count:'Not counted yet',count_saved:'Stock count saved',set_amount_first:'Set the amount first (✎)',cash_paid_out:'Cash paid out',cust_sales:'Customer wise sales in amount',updated:'Updated',forgot_link:'Forgot password or username?',forgot_user:'Forgot username? Find it',fg_title:'Reset password',fi_title:'Find my username',back_signin:'Back to sign in',reset_btn:'Reset password',find_btn:'Show my username',code_label:'Recovery code (e.g. ABCDE-FGHIJ)',code_show:'Your recovery code is: {0}. Save it now; it is shown only once. You need it to reset password or find username.',code_note:'Save this recovery code. It is shown only once.',recovery_code:'Recovery code',code_wrong:'Name or recovery code is wrong',pw_reset:'Password changed. Sign in now.',user_found:'Your username is: {0}',reset_pw_admin:'Reset password for user',ok:'OK',cont:'Continue',users:'Users',role:'Role',admin:'Admin',staff:'Staff',add_user:'Add user',admin_only:'Only the admin can manage users.',last_admin:'At least one admin must remain.',user_added:'User added: {0}',role_saved:'Role saved',gstin:'GSTIN',upi:'UPI ID',bank:'Bank details (name, account no, IFSC)',greet:'Greeting on bill (top)',footer:'Footer note on bill',day_wise:'Day-wise breakdown',month_wise:'Month-wise breakdown',damaged_title_short:'Waste (kg)',bills_word:'Bills',avg_bill:'Average bill',n_sales:'Sales this period {0} from {1} bill(s), average per bill {2}.',n_cogs:'Cost of goods sold is {0}. Margin on the goods sold is {1}.',n_dmg:'Damaged or spoiled quantity: {0} kg.',n_loss:'Loss from damaged stock: {0}.',n_exp:'Expenses {0} in {1} entries.',n_coll:'Cash collected (advance paid in bills plus payments received): {0}.',n_pend:'Pending {0} from {1} customer(s).',n_gp:'Sales minus cost of goods sold: {0}.',n_np:'Gross profit minus loss minus expenses: {0}.',n_pay:'Payable {0} to {1} supplier(s).',disc:'Discount',disc_rs:'Discount (Rs)',odisc:'Overall discount (Rs)',disc_total:'Total discount',pick_day:'Pick day',pick_week:'Pick week',pick_month:'Pick month',pick_year:'Pick year',secure_note:'Profit and payable are hidden. Enter PIN to view.',enter_pin:'Enter 4-digit PIN',set_pin:'Set a 4-digit PIN',unlock:'Unlock',hide_values:'Hide',pin_4:'PIN must be 4 digits',pin_set:'PIN set',pin_wrong:'Wrong PIN',prev_bill:'Previous bill',prev_paid:'Paid on previous bill',tab_dash:'Dashboard',tab_srep:'Sales',tab_sales:'Billing & Payments',open:'Open',received_word:'Payment received',ledger:'Account history',recent_receipts:'Recent payments received',qr_title:'Scan & Pay',prod_used:'This item is used in records, so it cannot be deleted',tab_cust:'Customers',tab_coll:'Pending Amount',tab_sup:'Suppliers',tab_purch:'Purchases',tab_stock:'Stock',tab_exp:'Expenses',tab_about:'About',tab_set:'Settings',
 sign_out:'Sign out',sign_in:'Sign in',create_account:'Create account',auth_in:'Sign in',auth_up:'Create account',have_account:'Already have an account? Sign in',new_user:'New user? Create account',username:'Username',password:'Password',full_name:'Full name',need_fields:'Enter name, username and password (4+ characters)',user_taken:'Username already exists',no_user:'Username not found',wrong_pw:'Wrong password',welcome:'Welcome {0}',
 period:'Period',day:'Day',week:'Week',month:'Month',year:'Year',custom:'Custom',pick_date:'Pick date',from:'From',to:'To',showing:'Showing {0} to {1}',bills_on:'{0} bill(s)',sales_c:'Sales',cogs:'Cost of goods sold',loss:'Waste loss',gp:'Gross profit',exp:'Expenses',np:'Net profit',collected:'Cash collected',total_bal:'Total customer balance',pending_tot:'Total pending amount',payable_tot:'Total payable to suppliers',formula:'Gross profit = Sales minus Cost of goods sold. Net profit = Gross profit minus Loss minus Expenses. Unsold stock is not counted as loss.',sales_trend:'Sales trend',top_items:'Top items (sales amount)',item_sales:'Item-wise sales',qty:'Qty',amount:'Amount',no_sales_period:'No sales in this period',no_data:'No data',
 new_sale:'New bill',customer:'Customer',date:'Date',item:'Item',select_item:'-- Select item --',add_item:'+ Add item',paid_now:'Paid now (Rs)',bill_total:'Bill total',save:'Save',gen_bill:'Generate bill',share_bill:'Share bill',print:'Print',edit_bill:'Edit bill',recent_sales:'Bills',bill:'Bill',bill_no:'Bill No',total:'Total',paid:'Paid',balance:'Balance',no_sales:'No bills yet',rate_unit:'Rate / unit',qty_unit:'Qty ({0})',enter_item:'Enter item, qty and rate',add_cust_first:'Add a customer first (Customers tab)',stock_short:'Stock short',bill_saved:'Bill {0} saved',last_bill:'Last bill',search:'Search bill no or customer',prev_none:'No earlier bill',
@@ -879,7 +887,7 @@ exp_salary:'Salary',exp_wages:'Daily wages',exp_rent:'Shop rent',exp_electric:'E
 about_business:'About business',edit_details:'Edit details',edit_business:'Edit business details',business_name:'Business name',bill_name:'Business name in English (for bill)',address:'Address',phone_l:'Phone',owner_name:'Owner name',employees:'Employees',employee_name:'Employee name',employee_phone:'Employee phone',add_employee:'Add employee',no_employees:'No employees added',details_saved:'Details saved',
 language:'Language',theme:'Theme',light:'Light',dark:'Dark',apply:'Apply',prefs_applied:'Language and theme applied',english:'English',tamil:'Tamil (தமிழ்)',backup_restore:'Backup & restore',download_backup:'Download backup (.json)',restore_file:'Restore from file',backup_restored:'Backup restored',invalid_backup:'Invalid backup file',
 download_pdf:'Generate bill (PDF)',whatsapp:'WhatsApp',close:'Close',pdf_hint:'PDF saved. Attach it in WhatsApp.',confirm_delete:'Press Delete again to confirm',deleted:'Deleted',item_name_needed:'Enter an item name',saved_file:'Saved: {0}',save_cancel:'Save cancelled',save_fail:'Save failed ({0})',save_problem:'Save problem',conn_err:'Data connection',storage_off:'Browser storage not available: data not saved',amount_needed:'Enter an amount',cust_bal_ok:'Balance updated'},
-ta:{auto_close_menu:'பாப்அப் திறக்கும்போது சைட் பாரை தானாக மூடு',show_default:'டிஃபால்ட் காட்டு',show_nop:'நிலுவை இல்லாதவர்களைக் காட்டு',show_all:'அனைத்து கஸ்டமர்களையும் காட்டு',show_pend:'நிலுவை உள்ளவர்களைக் காட்டு',no_balance:'பேலன்ஸ் இல்லை',view:'பார்',new_prefix:'புதிய ',bill_to_bill:'பில் டு பில்',cash_on_carry:'கேஷ் ஆன் கேரி',week:'வாரம்',r_damaged:'சேதம்',r_spoiled:'கெட்டுப்போனது',r_lowq:'தரம் குறைவு',r_waste:'வேஸ்டேஜ்',act_saved:'சேமிக்கப்பட்டது',act_printed:'பிரிண்ட் எடுத்தது',act_shared:'பகிர்ந்தது',act_backup:'பேக்அப்',act_downloaded:'டவுன்லோட் செய்தது',act_viewed:'பார்த்தது',act_login:'உள்நுழைந்தது',act_logout:'வெளியேறியது',cash_bill:'கேஷ் பில்',purchase_history:'பர்ச்சேஸ் லிஸ்ட்',payments_word:'பேமெண்ட்',receipts_word:'பணம் வசூல்',fixed_expenses:'நிலையான தொகைகள்: தட்டினால் தேர்ந்த தேதியில் சேரும், ✎ மாற்ற',exp_gold:'கோல்டு',exp_chit:'சிட்டு',exp_savings:'சேமிப்பு',saved_ok:'சேமிக்கப்பட்டது',short_stock:'குறைவு: பதிவான ஸ்டாக்கை விட அதிகம் விற்றது',closing_list:'முடிவு ஸ்டாக் பதிவுகள்',count_pending:'எண்ணிக்கை பாக்கி',adjust_waste:'வேஸ்டேஜ் அட்ஜஸ்ட்',adjust_waste_hint:'வேஸ்டேஜில் இருந்து அட்ஜஸ்டுக்கு மாறும். இது நஷ்டமாக கணக்காகாது.',moved_to_adj:'அட்ஜஸ்டுக்கு மாற்றம்',enter_pin:'தொடர PIN போடுங்கள்',pack_total:'பேக் மொத்த ரேட் (ரூ)',final_balance:'இறுதி பேலன்ஸ்',download_img:'இமேஜ் பதிவிறக்கு',cust_bills:'கஸ்டமர் வைஸ் சேல்ஸ்',available_stock:'இருந்தது (நேற்று க்ளோசிங் + இன்று வாங்கியது)',stock_left:'மீதம் ஸ்டாக்',diff_waste:'வித்தியாசம் வேஸ்டேஜ் ஆக கணக்கு',item_by_customer:'பொருள் வாரியான விற்பனை (கஸ்டமர்)',show_item:'காட்டு',pick_date_bal:'அந்த தேதியின் பேலன்ஸ்',extra_found:'எண்ணிக்கையில் கூடுதல்',waste_auto:'வேஸ்டேஜ் (தானாக)',closing_count:'கையில் உள்ள ஸ்டாக் (எண்ணியது)',save_closing:'முடிவு ஸ்டாக் சேமி',pick_customer_ph:'தட்டி தேர்வு செய்யுங்கள், அல்லது நம்பர் டைப் செய்யுங்கள் (எ.கா. 001)',options:'ஆப்ஷன்ஸ்',show_user_history:'பயனர் ஹிஸ்ட்ரி காட்டு',period:'காலம்',all_users:'எல்லா பயனர்களும்',admin_only:'அட்மின் மட்டுமே பயனர் ஹிஸ்ட்ரி பார்க்க முடியும்',paper_size:'தெர்மல் ரசீது பேப்பர் அளவு',price_history:'பர்ச்சேஸ் விலை ஹிஸ்டரி (கடைசி 7 நாட்கள்)',history:'பயனர் வரலாறு',history_note:'ஒவ்வொரு சேர்த்தல், திருத்தம், அழித்தல் அதைச் செய்தவரின் பெயருடன் பதிவாகும்.',h_time:'நேரம்',h_user:'பயனர்',h_action:'செயல்',h_type:'வகை',h_detail:'விவரம்',act_add:'சேர்த்தது',act_edit:'திருத்தியது',act_delete:'அழித்தது',deleted_undo:'அழிக்கப்பட்டது',restored:'மீட்கப்பட்டது',checklist:'நாள் முடிவு சரிபார்ப்பு',short_items:'பொருட்கள் குறைவு',stock_ok:'ஸ்டாக் சரி',search_all:'கஸ்டமர், சப்ளையர், பில், பொருள் தேடு',cust_exists:'இதே பெயரில் வாடிக்கையாளர் ஏற்கனவே இருக்கிறார். அவரைத் திறந்து பார்க்கவும்.',status:'நிலை',status_received:'வசூலானது',download_pdf:'இமேஜ் பதிவிறக்கு',check_rate:'விலையை சரிபார்க்கவும் (மொத்த தொகை போல் தெரிகிறது)',adj_amount:'ஒரு யூனிட் விலை (ரூ)',adj_amount_hint:'காலியாக விட்டால் கடைசி விலை பயன்படும்',old_prefix:'பழைய ',old_stock_chk:'பழைய ஸ்டாக் (முந்தைய நாளில் இருந்து)',stock_by_date:'தேதி வாரியான ஸ்டாக்',opening:'ஆரம்ப ஸ்டாக்',closing:'முடிவு ஸ்டாக்',stock_day_note:'ஆரம்பம் = முந்தைய நாள் முடிவு. வேறு விலையில் வாங்கியது தனி வரியாக வரும். விற்பனை, டேமேஜ் பழைய ஸ்டாக்கில் இருந்து (FIFO) குறையும்.',search_customer:'வாடிக்கையாளரைத் தேடு',search_supplier:'சப்ளையரைத் தேடு',pend_def_tot:'நிலுவை + டிஃபால்ட்',total_count:'மொத்தம்',pick_customer:'பட்டியலில் இருந்து வாடிக்கையாளரைத் தேர்ந்தெடுக்கவும்',n_pd:'நிலுவை {0} + டிஃபால்ட் {1} = {2}.',advance_word:'முன்பணம்',summary_pdf:'ஓவரால் சம்மரி (PDF) பதிவிறக்கு',profit:'லாபம்',is_default:'டிஃபால்ட்',default_bal:'டிஃபால்ட் பேலன்ஸ்',count_stock:'ஸ்டாக் எண்ணிக்கை (கைமுறை)',count_hint:'எண்ணிய பிறகு ஸ்டாக்கை நீங்களே உள்ளிடுங்கள். கணினி கணக்கிடாது.',no_count:'இன்னும் எண்ணவில்லை',count_saved:'ஸ்டாக் எண்ணிக்கை சேமிக்கப்பட்டது',set_amount_first:'முதலில் தொகையை அமைக்கவும் (✎)',cash_paid_out:'பணம் கொடுத்தது',cust_sales:'கஸ்டமர் வைஸ் சேல்ஸ் இன் அமௌண்ட்',updated:'புதுப்பிக்கப்பட்டது',forgot_link:'பாஸ்வேர்டு / யூசர்நேம் மறந்தீர்களா?',forgot_user:'யூசர்நேம் மறந்தீர்களா? கண்டுபிடி',fg_title:'பாஸ்வேர்டு மீட்டமை',fi_title:'என் யூசர்நேமை கண்டுபிடி',back_signin:'உள்நுழைவுக்கு திரும்பு',reset_btn:'பாஸ்வேர்டு மீட்டமை',find_btn:'யூசர்நேமை காட்டு',code_label:'மீட்பு குறியீடு (எ.கா. ABCDE-FGHIJ)',code_show:'உங்கள் மீட்பு குறியீடு: {0}. இப்போதே சேமியுங்கள்; ஒருமுறை மட்டுமே காட்டப்படும். பாஸ்வேர்டு மீட்க அல்லது யூசர்நேம் கண்டுபிடிக்க இது தேவை.',code_note:'இந்த மீட்பு குறியீட்டை சேமியுங்கள். ஒருமுறை மட்டுமே காட்டப்படும்.',recovery_code:'மீட்பு குறியீடு',code_wrong:'பெயர் அல்லது மீட்பு குறியீடு தவறு',pw_reset:'பாஸ்வேர்டு மாற்றப்பட்டது. இப்போது உள்நுழையுங்கள்.',user_found:'உங்கள் யூசர்நேம்: {0}',reset_pw_admin:'பயனரின் பாஸ்வேர்டை மீட்டமை',ok:'சரி',cont:'தொடரு',users:'பயனர்கள்',role:'பங்கு',admin:'நிர்வாகி',staff:'ஊழியர்',add_user:'பயனர் சேர்',admin_only:'பயனர்களை நிர்வாகி மட்டுமே நிர்வகிக்க முடியும்.',last_admin:'குறைந்தது ஒரு நிர்வாகி இருக்க வேண்டும்.',user_added:'பயனர் சேர்க்கப்பட்டார்: {0}',role_saved:'பங்கு சேமிக்கப்பட்டது',gstin:'GSTIN',upi:'UPI ஐடி',bank:'வங்கி விவரம் (பெயர், கணக்கு எண், IFSC)',greet:'பில் மேல் வாசகம்',footer:'பில் கீழ் குறிப்பு',day_wise:'நாள் வாரியான விவரம்',month_wise:'மாத வாரியான விவரம்',damaged_title_short:'வேஸ்டேஜ்',bills_word:'பில்கள்',avg_bill:'சராசரி பில்',n_sales:'இந்த காலத்தில் விற்பனை {0}, {1} பில்களில், ஒரு பில் சராசரி {2}.',n_cogs:'விற்ற பொருளின் செலவு {0}. விற்ற பொருளில் லாபம் {1}.',n_dmg:'சேதம் / கெட்டுப்போன அளவு: {0} கிலோ.',n_loss:'சேத பொருளால் இழப்பு: {0}.',n_exp:'செலவுகள் {0}, {1} பதிவுகள்.',n_coll:'வசூலான பணம் (பில்லில் கொடுத்தது + பெற்ற பணம்): {0}.',n_pend:'நிலுவை {0}, {1} வாடிக்கையாளர்களிடம்.',n_gp:'விற்பனை கழித்தல் விற்ற பொருளின் செலவு: {0}.',n_np:'மொத்த லாபம் கழித்தல் இழப்பு கழித்தல் செலவுகள்: {0}.',n_pay:'சப்ளையர்களுக்கு தர வேண்டியது {0}, {1} சப்ளையர்களுக்கு.',disc:'தள்ளுபடி',disc_rs:'தள்ளுபடி (ரூ)',odisc:'மொத்த தள்ளுபடி (ரூ)',disc_total:'மொத்த தள்ளுபடி',pick_day:'நாளைத் தேர்வு',pick_week:'வாரத்தைத் தேர்வு',pick_month:'மாதத்தைத் தேர்வு',pick_year:'ஆண்டைத் தேர்வு',secure_note:'லாபம் மற்றும் கொடுக்க வேண்டியது மறைந்துள்ளது. பார்க்க PIN உள்ளிடவும்.',enter_pin:'4 இலக்க PIN உள்ளிடவும்',set_pin:'4 இலக்க PIN அமைக்கவும்',unlock:'திற',hide_values:'மறை',pin_4:'PIN 4 இலக்கம் இருக்க வேண்டும்',pin_set:'PIN அமைக்கப்பட்டது',pin_wrong:'PIN தவறு',prev_bill:'முந்தைய பில்',prev_paid:'முந்தைய பில்லில் கொடுத்தது',tab_dash:'டேஷ்போர்டு',tab_srep:'விற்பனை',tab_sales:'பில்லிங் & பேமெண்ட்ஸ்',open:'திற',received_word:'பணம் பெறப்பட்டது',ledger:'கணக்கு விவரம்',recent_receipts:'சமீபத்தில் பெற்ற பணம்',qr_title:'ஸ்கேன் செய்து பணம் செலுத்துங்கள்',prod_used:'இந்த பொருள் பதிவுகளில் உள்ளது, நீக்க முடியாது',tab_cust:'வாடிக்கையாளர்கள்',tab_coll:'நிலுவைத் தொகை',tab_sup:'சப்ளையர்கள்',tab_purch:'கொள்முதல்',tab_stock:'ஸ்டாக்',tab_exp:'செலவுகள்',tab_about:'பற்றி',tab_set:'அமைப்புகள்',
+ta:{auto_close_menu:'பாப்அப் திறக்கும்போது சைட் பாரை தானாக மூடு',show_default:'டிஃபால்ட் காட்டு',show_nop:'நிலுவை இல்லாதவர்களைக் காட்டு',show_all:'அனைத்து கஸ்டமர்களையும் காட்டு',show_pend:'நிலுவை உள்ளவர்களைக் காட்டு',no_balance:'பேலன்ஸ் இல்லை',view:'பார்',new_prefix:'புதிய ',bill_to_bill:'பில் டு பில்',cash_on_carry:'கேஷ் ஆன் கேரி',week:'வாரம்',r_damaged:'சேதம்',r_spoiled:'கெட்டுப்போனது',r_lowq:'தரம் குறைவு',r_waste:'வேஸ்டேஜ்',act_saved:'சேமிக்கப்பட்டது',act_printed:'பிரிண்ட் எடுத்தது',act_shared:'பகிர்ந்தது',act_backup:'பேக்அப்',act_downloaded:'டவுன்லோட் செய்தது',act_viewed:'பார்த்தது',act_login:'உள்நுழைந்தது',act_logout:'வெளியேறியது',cash_bill:'கேஷ் பில்',purchase_history:'பர்ச்சேஸ் லிஸ்ட்',payments_word:'பேமெண்ட்',receipts_word:'பணம் வசூல்',fixed_expenses:'நிலையான தொகைகள்: தட்டினால் தேர்ந்த தேதியில் சேரும், ✎ மாற்ற',exp_gold:'கோல்டு',exp_chit:'சிட்டு',exp_savings:'சேமிப்பு',saved_ok:'சேமிக்கப்பட்டது',short_stock:'குறைவு: பதிவான ஸ்டாக்கை விட அதிகம் விற்றது',closing_list:'முடிவு ஸ்டாக் பதிவுகள்',count_pending:'எண்ணிக்கை பாக்கி',adjust_waste:'வேஸ்டேஜ் அட்ஜஸ்ட்',adjust_waste_hint:'வேஸ்டேஜில் இருந்து அட்ஜஸ்டுக்கு மாறும். இது நஷ்டமாக கணக்காகாது.',moved_to_adj:'அட்ஜஸ்டுக்கு மாற்றம்',enter_pin:'தொடர PIN போடுங்கள்',pack_total:'பேக் மொத்த ரேட் (ரூ)',final_balance:'இறுதி பேலன்ஸ்',download_img:'இமேஜ் பதிவிறக்கு',cust_bills:'கஸ்டமர் வைஸ் சேல்ஸ்',available_stock:'இருந்தது (நேற்று க்ளோசிங் + இன்று வாங்கியது)',stock_left:'மீதம் ஸ்டாக்',diff_waste:'வித்தியாசம் வேஸ்டேஜ் ஆக கணக்கு',item_by_customer:'பொருள் வாரியான விற்பனை (கஸ்டமர்)',show_item:'காட்டு',pick_date_bal:'அந்த தேதியின் பேலன்ஸ்',extra_found:'எண்ணிக்கையில் கூடுதல்',waste_auto:'வேஸ்டேஜ் (தானாக)',closing_count:'கையில் உள்ள ஸ்டாக் (எண்ணியது)',save_closing:'முடிவு ஸ்டாக் சேமி',pick_customer_ph:'தட்டி தேர்வு செய்யுங்கள், அல்லது நம்பர் டைப் செய்யுங்கள் (எ.கா. 001)',options:'ஆப்ஷன்ஸ்',show_user_history:'பயனர் ஹிஸ்ட்ரி காட்டு',period:'காலம்',all_users:'எல்லா பயனர்களும்',admin_only:'அட்மின் மட்டுமே பயனர் ஹிஸ்ட்ரி பார்க்க முடியும்',paper_size:'தெர்மல் ரசீது பேப்பர் அளவு',price_history:'பர்ச்சேஸ் விலை ஹிஸ்டரி (கடைசி 7 நாட்கள்)',history:'பயனர் வரலாறு',history_note:'ஒவ்வொரு சேர்த்தல், திருத்தம், அழித்தல் அதைச் செய்தவரின் பெயருடன் பதிவாகும்.',h_time:'நேரம்',h_user:'பயனர்',h_action:'செயல்',h_type:'வகை',h_detail:'விவரம்',act_add:'சேர்த்தது',act_edit:'திருத்தியது',act_delete:'அழித்தது',deleted_undo:'அழிக்கப்பட்டது',restored:'மீட்கப்பட்டது',checklist:'நாள் முடிவு சரிபார்ப்பு',short_items:'பொருட்கள் குறைவு',stock_ok:'ஸ்டாக் சரி',search_all:'கஸ்டமர், சப்ளையர், பில், பொருள் தேடு',cust_exists:'இதே பெயரில் வாடிக்கையாளர் ஏற்கனவே இருக்கிறார். அவரைத் திறந்து பார்க்கவும்.',status:'நிலை',status_received:'வசூலானது',download_pdf:'இமேஜ் பதிவிறக்கு',check_rate:'விலையை சரிபார்க்கவும் (மொத்த தொகை போல் தெரிகிறது)',adj_amount:'ஒரு யூனிட் விலை (ரூ)',adj_amount_hint:'காலியாக விட்டால் கடைசி விலை பயன்படும்',old_prefix:'பழைய ',old_stock_chk:'பழைய ஸ்டாக் (முந்தைய நாளில் இருந்து)',stock_by_date:'தேதி வாரியான ஸ்டாக்',opening:'ஆரம்ப ஸ்டாக்',closing:'முடிவு ஸ்டாக்',stock_day_note:'ஆரம்பம் = முந்தைய நாள் முடிவு. வேறு விலையில் வாங்கியது தனி வரியாக வரும். விற்பனை, டேமேஜ் பழைய ஸ்டாக்கில் இருந்து (FIFO) குறையும்.',search_customer:'வாடிக்கையாளரைத் தேடு',search_supplier:'சப்ளையரைத் தேடு',pend_def_tot:'நிலுவை + டிஃபால்ட்',total_count:'மொத்தம்',pick_customer:'பட்டியலில் இருந்து வாடிக்கையாளரைத் தேர்ந்தெடுக்கவும்',n_pd:'நிலுவை {0} + டிஃபால்ட் {1} = {2}.',advance_word:'முன்பணம்',summary_pdf:'ஓவரால் சம்மரி (image) பதிவிறக்கு',profit:'லாபம்',is_default:'டிஃபால்ட்',default_bal:'டிஃபால்ட் பேலன்ஸ்',count_stock:'ஸ்டாக் எண்ணிக்கை (கைமுறை)',count_hint:'எண்ணிய பிறகு ஸ்டாக்கை நீங்களே உள்ளிடுங்கள். கணினி கணக்கிடாது.',no_count:'இன்னும் எண்ணவில்லை',count_saved:'ஸ்டாக் எண்ணிக்கை சேமிக்கப்பட்டது',set_amount_first:'முதலில் தொகையை அமைக்கவும் (✎)',cash_paid_out:'பணம் கொடுத்தது',cust_sales:'கஸ்டமர் வைஸ் சேல்ஸ் இன் அமௌண்ட்',updated:'புதுப்பிக்கப்பட்டது',forgot_link:'பாஸ்வேர்டு / யூசர்நேம் மறந்தீர்களா?',forgot_user:'யூசர்நேம் மறந்தீர்களா? கண்டுபிடி',fg_title:'பாஸ்வேர்டு மீட்டமை',fi_title:'என் யூசர்நேமை கண்டுபிடி',back_signin:'உள்நுழைவுக்கு திரும்பு',reset_btn:'பாஸ்வேர்டு மீட்டமை',find_btn:'யூசர்நேமை காட்டு',code_label:'மீட்பு குறியீடு (எ.கா. ABCDE-FGHIJ)',code_show:'உங்கள் மீட்பு குறியீடு: {0}. இப்போதே சேமியுங்கள்; ஒருமுறை மட்டுமே காட்டப்படும். பாஸ்வேர்டு மீட்க அல்லது யூசர்நேம் கண்டுபிடிக்க இது தேவை.',code_note:'இந்த மீட்பு குறியீட்டை சேமியுங்கள். ஒருமுறை மட்டுமே காட்டப்படும்.',recovery_code:'மீட்பு குறியீடு',code_wrong:'பெயர் அல்லது மீட்பு குறியீடு தவறு',pw_reset:'பாஸ்வேர்டு மாற்றப்பட்டது. இப்போது உள்நுழையுங்கள்.',user_found:'உங்கள் யூசர்நேம்: {0}',reset_pw_admin:'பயனரின் பாஸ்வேர்டை மீட்டமை',ok:'சரி',cont:'தொடரு',users:'பயனர்கள்',role:'பங்கு',admin:'நிர்வாகி',staff:'ஊழியர்',add_user:'பயனர் சேர்',admin_only:'பயனர்களை நிர்வாகி மட்டுமே நிர்வகிக்க முடியும்.',last_admin:'குறைந்தது ஒரு நிர்வாகி இருக்க வேண்டும்.',user_added:'பயனர் சேர்க்கப்பட்டார்: {0}',role_saved:'பங்கு சேமிக்கப்பட்டது',gstin:'GSTIN',upi:'UPI ஐடி',bank:'வங்கி விவரம் (பெயர், கணக்கு எண், IFSC)',greet:'பில் மேல் வாசகம்',footer:'பில் கீழ் குறிப்பு',day_wise:'நாள் வாரியான விவரம்',month_wise:'மாத வாரியான விவரம்',damaged_title_short:'வேஸ்டேஜ்',bills_word:'பில்கள்',avg_bill:'சராசரி பில்',n_sales:'இந்த காலத்தில் விற்பனை {0}, {1} பில்களில், ஒரு பில் சராசரி {2}.',n_cogs:'விற்ற பொருளின் செலவு {0}. விற்ற பொருளில் லாபம் {1}.',n_dmg:'சேதம் / கெட்டுப்போன அளவு: {0} கிலோ.',n_loss:'சேத பொருளால் இழப்பு: {0}.',n_exp:'செலவுகள் {0}, {1} பதிவுகள்.',n_coll:'வசூலான பணம் (பில்லில் கொடுத்தது + பெற்ற பணம்): {0}.',n_pend:'நிலுவை {0}, {1} வாடிக்கையாளர்களிடம்.',n_gp:'விற்பனை கழித்தல் விற்ற பொருளின் செலவு: {0}.',n_np:'மொத்த லாபம் கழித்தல் இழப்பு கழித்தல் செலவுகள்: {0}.',n_pay:'சப்ளையர்களுக்கு தர வேண்டியது {0}, {1} சப்ளையர்களுக்கு.',disc:'தள்ளுபடி',disc_rs:'தள்ளுபடி (ரூ)',odisc:'மொத்த தள்ளுபடி (ரூ)',disc_total:'மொத்த தள்ளுபடி',pick_day:'நாளைத் தேர்வு',pick_week:'வாரத்தைத் தேர்வு',pick_month:'மாதத்தைத் தேர்வு',pick_year:'ஆண்டைத் தேர்வு',secure_note:'லாபம் மற்றும் கொடுக்க வேண்டியது மறைந்துள்ளது. பார்க்க PIN உள்ளிடவும்.',enter_pin:'4 இலக்க PIN உள்ளிடவும்',set_pin:'4 இலக்க PIN அமைக்கவும்',unlock:'திற',hide_values:'மறை',pin_4:'PIN 4 இலக்கம் இருக்க வேண்டும்',pin_set:'PIN அமைக்கப்பட்டது',pin_wrong:'PIN தவறு',prev_bill:'முந்தைய பில்',prev_paid:'முந்தைய பில்லில் கொடுத்தது',tab_dash:'டேஷ்போர்டு',tab_srep:'விற்பனை',tab_sales:'பில்லிங் & பேமெண்ட்ஸ்',open:'திற',received_word:'பணம் பெறப்பட்டது',ledger:'கணக்கு விவரம்',recent_receipts:'சமீபத்தில் பெற்ற பணம்',qr_title:'ஸ்கேன் செய்து பணம் செலுத்துங்கள்',prod_used:'இந்த பொருள் பதிவுகளில் உள்ளது, நீக்க முடியாது',tab_cust:'வாடிக்கையாளர்கள்',tab_coll:'நிலுவைத் தொகை',tab_sup:'சப்ளையர்கள்',tab_purch:'கொள்முதல்',tab_stock:'ஸ்டாக்',tab_exp:'செலவுகள்',tab_about:'பற்றி',tab_set:'அமைப்புகள்',
 sign_out:'வெளியேறு',sign_in:'உள்நுழை',create_account:'கணக்கு உருவாக்கு',auth_in:'உள்நுழை',auth_up:'கணக்கு உருவாக்கு',have_account:'ஏற்கனவே கணக்கு உள்ளதா? உள்நுழை',new_user:'புதிய பயனரா? கணக்கு உருவாக்கு',username:'பயனர் பெயர்',password:'கடவுச்சொல்',full_name:'முழு பெயர்',need_fields:'பெயர், பயனர் பெயர், கடவுச்சொல் (4+ எழுத்துகள்) உள்ளிடவும்',user_taken:'இந்த பயனர் பெயர் ஏற்கனவே உள்ளது',no_user:'பயனர் பெயர் கிடைக்கவில்லை',wrong_pw:'கடவுச்சொல் தவறு',welcome:'வரவேற்கிறோம் {0}',
 period:'காலம்',day:'நாள்',week:'வாரம்',month:'மாதம்',year:'ஆண்டு',custom:'தனிப்பயன்',pick_date:'தேதி தேர்வு',from:'முதல்',to:'வரை',showing:'{0} முதல் {1} வரை',bills_on:'{0} பில்(கள்)',sales_c:'விற்பனை',cogs:'விற்ற பொருளின் செலவு',loss:'வேஸ்டேஜ் இழப்பு',gp:'மொத்த லாபம்',exp:'செலவுகள்',np:'நிகர லாபம்',collected:'வசூலான பணம்',total_bal:'மொத்த வாடிக்கையாளர் பாக்கி',pending_tot:'மொத்த நிலுவைத் தொகை',payable_tot:'சப்ளையர்களுக்கு தர வேண்டிய மொத்தம்',formula:'மொத்த லாபம் = விற்பனை கழித்தல் விற்ற பொருளின் செலவு. நிகர லாபம் = மொத்த லாபம் கழித்தல் இழப்பு கழித்தல் செலவுகள். விற்காத ஸ்டாக் இழப்பாக கணக்கிடப்படாது.',sales_trend:'விற்பனை போக்கு',top_items:'அதிக விற்பனை பொருட்கள் (தொகை)',item_sales:'பொருள் வாரியான விற்பனை',qty:'அளவு',amount:'தொகை',no_sales_period:'இந்த காலத்தில் விற்பனை இல்லை',no_data:'தரவு இல்லை',
 new_sale:'புதிய பில்',customer:'வாடிக்கையாளர்',date:'தேதி',item:'பொருள்',select_item:'-- பொருளைத் தேர்வு செய்க --',add_item:'+ பொருள் சேர்',paid_now:'இப்போது கொடுத்தது (ரூ)',bill_total:'பில் மொத்தம்',save:'சேமி',gen_bill:'பில் உருவாக்கு',share_bill:'பில் பகிர்',print:'பிரிண்ட்',edit_bill:'பில் திருத்து',recent_sales:'பில்கள்',bill:'பில்',bill_no:'பில் எண்',total:'மொத்தம்',paid:'கொடுத்தது',balance:'பாக்கி',no_sales:'இன்னும் பில் இல்லை',rate_unit:'விலை / அலகு',qty_unit:'அளவு ({0})',enter_item:'பொருள், அளவு, விலை உள்ளிடவும்',add_cust_first:'முதலில் வாடிக்கையாளரைச் சேர்க்கவும் (வாடிக்கையாளர்கள் பக்கம்)',stock_short:'ஸ்டாக் குறைவு',bill_saved:'பில் {0} சேமிக்கப்பட்டது',last_bill:'கடைசி பில்',search:'பில் எண் அல்லது வாடிக்கையாளர் தேடு',prev_none:'முந்தைய பில் இல்லை',
@@ -1615,7 +1623,7 @@ function billHTML(s){
   return `<div class="bill"><div style="text-align:center;margin-bottom:6px"><div style="font-size:18px;font-weight:700">${esc(S.settings.greet||'')}</div><div class="muted">குருவாய் வருவாய் அருள்வாய் குகனே</div></div>
 <div style="text-align:center"><h2 style="margin:0 0 4px;font-size:24px">${esc(bizName())}</h2>${S.settings.owner?'<div style="font-weight:700">'+esc(S.settings.owner)+'</div>':''}<div>${esc(S.settings.addr)}</div><div>${esc(S.settings.phone)}</div>${S.settings.gstin?'<div>GSTIN: '+esc(S.settings.gstin)+'</div>':''}</div><div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid #999"><b>${t('bill')} ${billNoOf(s)}</b><span>${dfmt(s.date)}</span></div>
 <p><b>${t('customer')}:</b> ${esc(c.name)}${c.phone?' &middot; '+t('phone_l')+': '+esc(c.phone):''}</p>
-<table><tr><th>#</th><th>${t('item')}</th><th>${t('qty')}</th><th>${t('rate_unit')}</th><th>${t('disc')}</th><th style="text-align:right">${t('amount')}</th></tr>${s.items.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.lab||i.p)}</td><td>${i.kg} ${unitOf(i.p)}</td><td>${rs(i.rate)}</td><td>${rs(i.disc||0)}</td><td style="text-align:right">${rs(i.amt)}</td></tr>`).join('')}</table>
+<table><tr><th>#</th><th>${t('item')}</th><th>${t('qty')}</th><th>${t('rate_unit')}</th><th style="text-align:right">${t('amount')}</th></tr>${s.items.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.lab||i.p)}</td><td>${i.kg} ${unitOf(i.p)}</td><td>${rs(i.rate)}</td><td style="text-align:right">${rs(i.amt)}</td></tr>`).join('')}</table>
 <div class="totbox" style="margin-top:12px">${(num(s.disc)+num(s.odisc))>0?`<div><span>${t('disc_total')}</span><span>- ${rs(num(s.disc)+num(s.odisc))}</span></div>`:''}<div><span>${t('bill_total')}</span><b>${rs(s.total)}</b></div><div><span>${t('balance')} (old)</span><span>${bl(s.prev)}</span></div><div style="border-top:1px solid var(--line);padding-top:4px"><span>${t('total')}</span><b>${rs(num(s.total)+num(s.prev))}</b></div><div><span>${t('paid_now')}</span><span>- ${rs(s.paid)}</span></div><div class="big"><span>${t('final_balance')}</span><span>${bl(s.bal)}</span></div></div>
 <div style="text-align:center;margin-top:14px"><img src="${QR_SRC}" alt="QR" style="width:150px;max-width:60%"><div class="muted">Scan &amp; Pay</div></div>
 ${S.settings.footer?`<p class="muted" style="text-align:center;margin-top:12px">${esc(S.settings.footer)}</p>`:''}</div>
@@ -1673,20 +1681,91 @@ ACT.close=()=>closeModal();
 ACT.print=()=>{try{window.print()}catch(e){msg(t('save_fail','print'))}};
 function loadScr(u){return new Promise((res,rej)=>{if(window.html2canvas)return res();const s=document.createElement('script');s.src=u;s.onload=()=>res();s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
 async function billPng(s){
-  await loadScr('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
   const paper80=(S.settings.paper||'80')!=='58';
-  const w=paper80?660:430; const fs=paper80?15:13;
-  const h=document.createElement('div');
-  h.style.cssText='position:fixed;left:-10000px;top:0;width:'+w+'px;box-sizing:border-box;background:#ffffff;padding:18px 16px;color:#000000;font-size:'+fs+'px;font-weight:500;line-height:1.5;overflow:hidden;--ink:#000000;--muted:#2b2b2b;--line:#8a8a8a;--card:#ffffff;--acc:#3f2a7a;--head:#eeeeee;--acc-soft:#eeeeee;--acc-line:#bbbbbb;--bg:#ffffff;--shadow-sm:none;--shadow-md:none;--shadow-lg:none';
-  const billH=billHTML(s).replace(/<div class="btns noprint"[\s\S]*$/,'');
-  h.innerHTML='<style>.bill-cap .bill{background:transparent!important;background-image:none!important;box-shadow:none!important;width:100%;box-sizing:border-box;overflow:hidden}.bill-cap table{table-layout:fixed;width:100%}.bill-cap td,.bill-cap th{word-break:break-word;white-space:normal!important}</style>'
-    +'<div style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) rotate(-26deg);text-align:center;font-size:'+(paper80?110:80)+'px;font-weight:900;letter-spacing:4px;color:rgba(59,130,246,0.22);pointer-events:none;white-space:nowrap;z-index:0">TSK-14</div>'
-    +'<div class="bill-cap" style="position:relative;z-index:1">'+billH+'</div>';
-  document.body.appendChild(h);
-  try{
-    const cv=await html2canvas(h,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
-    return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png'));
-  } finally { h.remove(); }
+  const W=paper80?760:520, P=30, SC=2;
+  const FF="'Noto Sans Tamil','Plus Jakarta Sans',Arial,sans-serif";
+  try{ await document.fonts.load('20px "Noto Sans Tamil"'); await document.fonts.load('bold 20px "Noto Sans Tamil"'); }catch(e){}
+  let qr=null;
+  try{ qr=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('qr'));im.src=QR_SRC;}); }catch(e){ qr=null; }
+  const c=cust(s.cid);
+  const cv=document.createElement('canvas'); const ctx=cv.getContext('2d');
+  const F=(sz,b)=>(b?'bold ':'')+sz+'px '+FF;
+  const iw=W-2*P;
+  const wrap=(text,maxW,sz,b)=>{
+    ctx.font=F(sz,b); const out=[];
+    String(text==null?'':text).split('\n').forEach(par=>{
+      let cur='';
+      par.split(' ').forEach(w=>{
+        const pieces=[]; let pc='';
+        for(const ch of w){ if(pc && ctx.measureText(pc+ch).width>maxW){ pieces.push(pc); pc=ch; } else pc+=ch; }
+        if(pc||pieces.length===0) pieces.push(pc);
+        pieces.forEach((pcs,pi)=>{
+          if(pi===0){ const tr=cur?cur+' '+pcs:pcs; if(cur && ctx.measureText(tr).width>maxW){ out.push(cur); cur=pcs; } else cur=tr; }
+          else { out.push(cur); cur=pcs; }
+        });
+      });
+      out.push(cur);
+    });
+    return out;
+  };
+  const colW=[.07,.37,.19,.17,.20].map(f=>f*iw);
+  const aligns=['left','left','left','right','right'];
+  const rows=s.items.map((i,n)=>[String(n+1), String(i.lab||i.p), i.kg+' '+unitOf(i.p), rs(i.rate), rs(i.amt)]);
+  const head=[ '#', t('item'), t('qty'), t('rate_unit'), t('amount') ];
+  const draw=(dry)=>{
+    let y=P;
+    const put=(str,sz,b,align,yy,col,pad)=>{ if(dry)return; ctx.font=F(sz,b); ctx.fillStyle=col||'#111'; ctx.textBaseline='top'; ctx.textAlign=align; const x=align==='center'?W/2:(align==='right'?W-P-(pad||0):P+(pad||0)); ctx.fillText(str,x,yy); };
+    const para=(str,sz,b,align,col)=>{ wrap(str,iw,sz,b).forEach(l=>{ put(l,sz,b,align,y,col); y+=sz*1.35; }); };
+    para(S.settings.greet||'',26,true,'center');
+    para('குருவாய் வருவாய் அருள்வாய் குகனே',19,false,'center','#333');
+    para(bizName(),40,true,'center');
+    if(S.settings.owner) para(S.settings.owner,22,true,'center');
+    if(S.settings.addr) para(S.settings.addr,20,false,'center');
+    if(S.settings.phone) para(S.settings.phone,20,false,'center');
+    if(S.settings.gstin) para('GSTIN: '+S.settings.gstin,20,false,'center');
+    y+=10; if(!dry){ctx.strokeStyle='#999';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();} y+=14;
+    put(t('bill')+' '+billNoOf(s),22,true,'left',y); put(dfmt(s.date),22,false,'right',y); y+=34;
+    put(t('customer')+': '+(c.name||''),22,false,'left',y); y+=32;
+    if(c.phone){ put(t('phone_l')+': '+c.phone,20,false,'left',y); y+=28; }
+    y+=12;
+    const drawRow=(cells,sz,b)=>{
+      ctx.font=F(sz,b);
+      const wr=cells.map((cx,ci)=>wrap(cx,colW[ci]-16,sz,b));
+      const nl=Math.max.apply(null,wr.map(a=>a.length));
+      const h=nl*sz*1.3+16;
+      if(!dry){
+        let x=P;
+        cells.forEach((_,ci)=>{
+          ctx.strokeStyle='#999'; ctx.lineWidth=1; ctx.strokeRect(x,y,colW[ci],h);
+          ctx.fillStyle='#111'; ctx.font=F(sz,b); ctx.textBaseline='top';
+          ctx.textAlign=aligns[ci]==='right'?'right':'left';
+          const tx=aligns[ci]==='right'?x+colW[ci]-8:x+8;
+          wr[ci].forEach((ln,li)=>ctx.fillText(ln,tx,y+8+li*sz*1.3));
+          x+=colW[ci];
+        });
+      }
+      y+=h;
+    };
+    drawRow(head,17,true);
+    rows.forEach(r=>drawRow(r,19,false));
+    y+=16;
+    const tot=[[t('bill_total'),rs(s.total),false],[t('balance')+' (old)',rs(s.prev),false],[t('total'),rs(num(s.total)+num(s.prev)),true],[t('paid_now'),'- '+rs(s.paid),false]];
+    const boxTop=y; y+=16;
+    tot.forEach(r=>{ put(r[0],21,false,'left',y,null,18); put(r[1],21,r[2],'right',y,null,18); y+=34; });
+    put(t('final_balance'),26,true,'left',y+4,null,18); put(rs(s.bal),26,true,'right',y+4,null,18); y+=50;
+    if(!dry){ctx.strokeStyle='#6b6b80';ctx.lineWidth=2;ctx.strokeRect(P,boxTop,iw,y-boxTop-6);}
+    y+=14;
+    if(qr){ const qw=200, qh=200*(qr.height/qr.width); if(!dry) ctx.drawImage(qr,W/2-qw/2,y,qw,qh); y+=qh+10; }
+    put('Scan & Pay',20,false,'center',y); y+=32;
+    if(S.settings.footer){ wrap(S.settings.footer,iw,19,false).forEach(l=>{ put(l,19,false,'center',y,'#333'); y+=28; }); }
+    return y;
+  };
+  const H=draw(true)+P;
+  cv.width=W*SC; cv.height=H*SC; ctx.setTransform(SC,0,0,SC,0,0);
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.translate(W/2,H/2); ctx.rotate(-0.42); ctx.font=F(paper80?150:110,true); ctx.fillStyle='rgba(59,130,246,0.22)'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('TSK-14',0,0); ctx.restore();
+  draw(false);
+  return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png'));
 }
 function readRows(scope){
   return [...document.querySelectorAll(scope+' .row')].map(r=>({p:r.querySelector('[name=p]').value.trim(),kg:num(r.querySelector('[name=kg]').value),rate:num(r.querySelector('[name=rate]').value),disc:num(r.querySelector('[name=disc]').value)})).filter(i=>i.p&&i.kg>0).map(i=>({...i,amt:num(i.kg*i.rate-i.disc)}));
@@ -2085,17 +2164,109 @@ document.addEventListener('change',e=>{const s=e.target;if(s&&s.matches&&s.match
 document.addEventListener('input',e=>{const s=e.target;if(s&&s.matches&&s.matches('[data-ph]')){PHSEL=s.value;const b=document.getElementById('phbars');if(b)b.innerHTML=priceChartHTML(PHSEL)}});
 const BOX_T={sales:'sales_c',cogs:'cogs',gp:'gp',np:'np',loss:'loss',coll:'collected',exp:'exp',pend:'pending_tot',pd:'pend_def_tot',pay:'payable_tot'};
 async function imgFromHTML(html,title){
-  await loadScr('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-  const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:520px;background:#ffffff;padding:24px 20px;color:#000000;font-size:14px;font-weight:500;--ink:#000000;--muted:#2b2b2b;--line:#8a8a8a;--card:#ffffff;--acc:#3f2a7a';
-  h.innerHTML='<div style="text-align:center;font-size:20px;font-weight:800;margin-bottom:4px">'+esc(bizName())+'</div><div style="text-align:center;font-size:16px;font-weight:700;margin-bottom:4px">'+title+'</div>'+html;
-  document.body.appendChild(h);
-  try{const cv=await html2canvas(h,{scale:2,backgroundColor:'#ffffff'});return await new Promise(r=>cv.toBlob(r,'image/png'))}finally{h.remove()}
+  const W=560, P=24, SC=2;
+  const FF="'Noto Sans Tamil','Plus Jakarta Sans',Arial,sans-serif";
+  try{ await document.fonts.load('20px "Noto Sans Tamil"'); await document.fonts.load('bold 20px "Noto Sans Tamil"'); }catch(e){}
+  const root=document.createElement('div'); root.innerHTML=html;
+  const txt=el=>(el.textContent||'').replace(/\s+/g,' ').trim();
+  const isNum=s=>/^[-−+]?\s*(Rs\.?|₹)?\s*\d[\d.,]*\s*(kg|%)?$/i.test(String(s).trim())||/^-\s*(Rs|₹)/i.test(String(s).trim());
+  const items=[];
+  const walk=(el)=>{
+    Array.from(el.children).forEach(ch=>{
+      const tag=ch.tagName;
+      if(/^H[1-4]$/.test(tag)){ items.push({k:'text',s:txt(ch),sz:tag==='H2'?22:18,b:true,c:'center'}); return; }
+      if(tag==='TABLE'){
+        const rows=Array.from(ch.querySelectorAll('tr')).map(tr=>Array.from(tr.children).map(c=>({s:txt(c),b:c.tagName==='TH'||!!c.querySelector('b,strong')})));
+        if(rows.length) items.push({k:'table',rows});
+        return;
+      }
+      const kids=Array.from(ch.children);
+      if(kids.length===0){ if(txt(ch)) items.push({k:'text',s:txt(ch),sz:18,b:!!ch.querySelector('b')||ch.tagName==='B',c:'left'}); return; }
+      if(!ch.querySelector('table') && kids.length===2 && kids.every(x=>x.children.length===0)){
+        items.push({k:'row2',l:txt(kids[0]),r:txt(kids[1]),b:kids[1].tagName==='B'||!!kids[1].querySelector('b')}); return;
+      }
+      if(kids.length>0 && !ch.querySelector('table') && kids.every(x=>x.children.length===2 && x.querySelector('table')===null)){
+        kids.forEach(x=>{ const c2=Array.from(x.children); items.push({k:'row2',l:txt(c2[0]),r:txt(c2[1]),b:c2[1].tagName==='B'||!!c2[1].querySelector('b')}); });
+        return;
+      }
+      walk(ch);
+    });
+  };
+  walk(root);
+  const cv=document.createElement('canvas'); const ctx=cv.getContext('2d');
+  const F=(sz,b)=>(b?'bold ':'')+sz+'px '+FF;
+  const wrap=(text,maxW,sz,b)=>{
+    ctx.font=F(sz,b); const out=[];
+    String(text==null?'':text).split('\n').forEach(par=>{
+      let cur='';
+      par.split(' ').forEach(w=>{
+        const pieces=[]; let pc='';
+        for(const ch of w){ if(pc && ctx.measureText(pc+ch).width>maxW){ pieces.push(pc); pc=ch; } else pc+=ch; }
+        if(pc||pieces.length===0) pieces.push(pc);
+        pieces.forEach((pcs,pi)=>{
+          if(pi===0){ const tr=cur?cur+' '+pcs:pcs; if(cur && ctx.measureText(tr).width>maxW){ out.push(cur); cur=pcs; } else cur=tr; }
+          else { out.push(cur); cur=pcs; }
+        });
+      });
+      out.push(cur);
+    });
+    return out;
+  };
+  const iw=W-2*P;
+  const draw=(dry)=>{
+    let y=P;
+    const put=(str,sz,b,align,yy,pad)=>{ if(dry)return; ctx.font=F(sz,b); ctx.fillStyle='#111'; ctx.textBaseline='top'; ctx.textAlign=align; const x=align==='center'?W/2:(align==='right'?W-P-(pad||0):P+(pad||0)); ctx.fillText(str,x,yy); };
+    wrap(bizName(),iw,26,true).forEach(l=>{ put(l,26,true,'center',y); y+=34; });
+    wrap(title,iw,18,true).forEach(l=>{ put(l,18,true,'center',y); y+=26; });
+    y+=8; if(!dry){ctx.strokeStyle='#999';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();} y+=12;
+    items.forEach(it=>{
+      if(it.k==='text'){ wrap(it.s,iw,it.sz,it.b).forEach(l=>{ put(l,it.sz,it.b,it.c||'left',y); y+=it.sz*1.4; }); y+=6; }
+      else if(it.k==='row2'){ wrap(it.l,iw*0.6,19,false).forEach((l,i)=>{ put(l,19,false,'left',y+i*26,14); }); put(it.r,19,it.b,'right',y,14); y+=30; }
+      else if(it.k==='table'){
+        const nc=Math.max.apply(null,it.rows.map(r=>r.length));
+        const TS=15, LH=20;
+        const numCol=[]; for(let c=0;c<nc;c++){ const body=it.rows.slice(1).filter(r=>r[c]); numCol.push(body.length>0 && body.filter(r=>isNum(r[c].s)).length>=body.length/2); }
+        const nat=[]; for(let c=0;c<nc;c++){ let m=30; it.rows.forEach(r=>{ if(r[c]){ ctx.font=F(TS,r[c].b); m=Math.max(m,ctx.measureText(r[c].s).width+14); } }); nat.push(m); }
+        const fixedSum=nat.reduce((a,v,c)=>a+(numCol[c]?v:0),0);
+        const textNat=nat.reduce((a,v,c)=>a+(numCol[c]?0:v),0);
+        const rem=iw-fixedSum;
+        let colW;
+        if(rem>0 && textNat>0){ colW=nat.map((v,c)=>numCol[c]? v : (rem>=textNat? v+(rem-textNat)*v/textNat : v*rem/textNat)); }
+        else { const sN=nat.reduce((a,b)=>a+b,0); colW=nat.map(v=>v*iw/sN); }
+        it.rows.forEach(r=>{
+          const cells=[];
+          for(let c=0;c<nc;c++){ const cell=r[c]||{s:'',b:false}; cells.push({lines:wrap(cell.s,colW[c]-14,TS,cell.b),b:cell.b,al:numCol[c]?'right':'left'}); }
+          const nl=Math.max.apply(null,cells.map(cl=>cl.lines.length));
+          const h=nl*LH+12;
+          if(!dry){
+            let x=P;
+            cells.forEach((cl,c)=>{
+              ctx.strokeStyle='#999'; ctx.lineWidth=1; ctx.strokeRect(x,y,colW[c],h);
+              ctx.fillStyle='#111'; ctx.textBaseline='top'; ctx.textAlign=cl.al; ctx.font=F(TS,cl.b);
+              const tx=cl.al==='right'?x+colW[c]-7:x+7;
+              cl.lines.forEach((ln,li)=>ctx.fillText(ln,tx,y+6+li*LH));
+              x+=colW[c];
+            });
+          }
+          y+=h;
+        });
+        y+=12;
+      }
+    });
+    return y;
+  };
+  const H=draw(true)+P;
+  cv.width=W*SC; cv.height=H*SC; ctx.setTransform(SC,0,0,SC,0,0);
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+  draw(false);
+  return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png'));
 }
+
 ACT.dlbox=async({k})=>{if(SECKEYS.includes(k)&&!SECURE_OPEN)return askUnlock(null,false);const[f,to]=rng();
   try{const b=await imgFromHTML(detailHTML(k),esc(t(BOX_T[k]||k)));send('TSK Traders - '+to+' - '+String(t(BOX_T[k]||k)).replace(/[\\\/:*?"<>|]/g,'')+'.png',await b.arrayBuffer(),'image/png')}catch(e){msg(t('save_fail','image'))}};
 async function summaryNow(){const[f,to]=rng();
   if(!SECURE_OPEN)return askUnlock(summaryNow,false);
-  try{const b=await imgFromHTML(summaryHTML(f,to),esc(t('summary_pdf')));send('TSK Traders - '+to+' - Summary.png',await b.arrayBuffer(),'image/png')}catch(e){msg(t('save_fail','image'))}}
+  try{const b=await imgFromHTML(summaryHTML(f,to),'Overall summary');send('TSK Traders - '+to+' - Summary.png',await b.arrayBuffer(),'image/png')}catch(e){msg(t('save_fail','image'))}}
 ACT.summary=()=>{if(!SECURE_OPEN)return askUnlock(summaryNow,false);return summaryNow()};
 const _cc0=ACT.cashcarry,_bt0=ACT.btb;
 ACT.cashcarry=(a)=>{_cc0(a);const f=CC_FORM;const pm=f&&f.querySelector('[name=pmode]');if(pm)pm.value='coc'};
